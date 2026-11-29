@@ -99,16 +99,27 @@ a.clip{color:var(--accent);text-decoration:none;font-size:12px;font-weight:600;m
 .tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .tabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs a.on{color:var(--ink);border-color:var(--accent)}
-.esc-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.esc-nav b{font-size:16px;min-width:130px;text-align:center;text-transform:capitalize}
-.esc-scroll{overflow-x:auto}.esc-grid{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:6px;min-width:840px}
+.escop{display:flex;gap:6px;margin-bottom:10px}.escop button{font-weight:700;padding:8px 18px}.escop button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.esc-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.esc-nav b{font-size:16px;min-width:130px;text-align:center;text-transform:capitalize}
+.esc-leg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.esc-scroll{overflow-x:auto}.esc-grid{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:6px;min-width:900px}
 .esc-h{font-size:11px;color:var(--muted);text-align:center;font-weight:600;padding:2px}
-.esc-d{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:92px;padding:5px;display:flex;flex-direction:column;gap:4px}
-.esc-d.fora{opacity:.35}.esc-d.hoje{border-color:var(--accent)}.esc-d.alvo{outline:2px dashed var(--accent)}
-.esc-n{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}.esc-n button{border:none;background:none;padding:0 4px;font-size:15px;cursor:pointer;color:var(--accent)}
-.esc-i{font-size:11px;border-radius:7px;padding:3px 6px;cursor:grab;line-height:1.25;border:1px solid transparent}
-.esc-i.m{background:var(--accent-soft);color:var(--accent)}.esc-i.t{background:#e6effc;color:#1d4ed8}.esc-i.f{background:var(--red-soft);color:var(--red)}
-@media (prefers-color-scheme:dark){.esc-i.t{background:#172554;color:#93c5fd}}
-.esc-i span{display:block;opacity:.85}
+.esc-d{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:120px;padding:5px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.esc-d.fora{opacity:.3;cursor:default;min-height:40px}.esc-d.hoje{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.esc-d.semx{opacity:.6}
+.esc-n{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}.esc-num{font-weight:700;font-size:13px;color:var(--ink)}
+.esc-cnt{font-size:10px;padding:1px 6px;border-radius:8px}.esc-cnt.ok{background:var(--accent-soft);color:var(--accent)}.esc-cnt.pend{background:var(--amber-soft);color:var(--amber)}
+.esc-w{margin-left:auto;font-size:10px;color:var(--red);background:var(--red-soft);padding:1px 6px;border-radius:8px}
+.esc-l{display:flex;gap:4px;align-items:flex-start;font-size:10px}.esc-l i{font-style:normal;color:var(--muted);min-width:24px;padding-top:2px}.esc-l>div{display:flex;flex-wrap:wrap;gap:2px}
+.esc-c{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;line-height:1.35}.esc-c.pend{opacity:.6;outline:1px dashed currentColor}.esc-c.fol{opacity:.45;text-decoration:line-through}
+.esc-v{font-size:11px;color:var(--red);padding:1px 4px}.esc-v2{font-size:12px;color:var(--red);padding:4px 0}.esc-sem{font-size:12px;color:var(--muted);padding:10px 2px}
+.esc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.esc-av{margin-top:12px}.esc-av summary{cursor:pointer;font-weight:600;font-size:13px}.esc-aw{font-size:12px;padding:5px 8px;margin-top:4px;border-radius:8px;background:var(--amber-soft);color:var(--amber)}
+.esc-aw.vazio{background:var(--card);border:1px solid var(--line);color:var(--muted)}.esc-aw.incompativel,.esc-aw.cruzado,.esc-aw.folga{background:var(--red-soft);color:var(--red)}
+.modal.wide{max-width:760px}.esc-fs{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}.esc-ft{display:flex;gap:10px;align-items:center;margin-bottom:6px}.esc-ft button{margin-left:auto;padding:3px 9px;font-size:12px}
+.esc-r{display:grid;grid-template-columns:1.4fr .8fr .8fr 1.1fr 1.4fr auto;gap:5px;margin-bottom:5px}@media(max-width:640px){.esc-r{grid-template-columns:1fr 1fr}}
+.esc-semlbl,.esc-ck{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink)}.esc-semlbl{margin-bottom:8px}.esc-ck input,.esc-semlbl input{width:auto}
+.esc-pl{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.esc-pf{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.esc-prev{font-size:13px;margin-bottom:6px}.esc-prevl{max-height:200px;overflow:auto;margin-bottom:8px}.esc-pv{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid var(--line)}.esc-pv.substituir{color:var(--red)}.esc-pv.vazio,.esc-pv.igual{color:var(--muted)}
 #supAdd,#supFab{display:none!important}
 body.esc-on .dnav{display:none}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
@@ -258,21 +269,49 @@ button.ckbtn{cursor:pointer}
 </div>
 
 <div class="overlay" id="ovEsc">
-  <form class="modal" id="formEsc">
+  <form class="modal wide" id="formEsc">
     <h3 id="escTit">Escala</h3>
-    <div class="field"><label for="escPes">Pessoa</label><select id="escPes"></select></div>
-    <div class="grid2" style="margin:0"><div class="field"><label for="escE">Entrada</label><input id="escE" type="time"></div><div class="field"><label for="escS">Saída</label><input id="escS" type="time"></div></div>
-    <div class="field"><label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink)"><input type="checkbox" id="escF"> Folga (sem horário)</label></div>
-    <div class="field"><label for="escObs">Observação (folga, troca…)</label><input id="escObs" placeholder="Opcional"></div>
-    <div class="mfoot"><button type="button" id="escDel">Remover</button><button type="button" id="escCancel">Cancelar</button><button type="submit" class="primary">Salvar</button></div>
+    <div id="escDayBox"></div>
+    <div class="err" id="escErr"></div>
+    <div class="mfoot" style="flex-wrap:wrap"><button type="button" id="escLimpar">Limpar dia</button><button type="button" id="escCopiaDia">Copiar este dia…</button><span style="flex:1"></span><button type="button" id="escCancel">Cancelar</button><button type="submit" class="primary">Salvar</button></div>
   </form>
 </div>
 <div class="overlay" id="ovPes">
-  <form class="modal" id="formPes">
+  <div class="modal wide">
     <h3>Pessoas da escala</h3>
     <div id="pesLista"></div>
-    <div class="grid2" style="margin:8px 0 0"><div class="field"><label for="pesNome">Nova pessoa</label><input id="pesNome" placeholder="Nome"></div><div class="field"><label>&nbsp;</label><button type="button" id="pesAdd">+ Adicionar</button></div></div>
+    <div style="margin:8px 0"><button type="button" id="pesNovo">+ Nova pessoa</button></div>
+    <form id="pesForm" hidden class="esc-pf">
+      <div class="grid2" style="margin:0"><div class="field"><label for="pfNome">Nome</label><input id="pfNome"></div><div class="field"><label for="pfCor">Cor de identificação</label><input id="pfCor" type="color" style="height:38px;padding:2px"></div></div>
+      <div class="field"><label>Pode trabalhar em</label><div style="display:flex;gap:14px"><label class="esc-ck"><input type="checkbox" id="pfS"> STREAM</label><label class="esc-ck"><input type="checkbox" id="pfD"> DARB</label></div></div>
+      <div class="grid2" style="margin:0"><div class="field"><label for="pfPref">Preferência de horário (opcional)</label><input id="pfPref" placeholder="Ex.: manhã"></div><div class="field"><label for="pfFolga">Dia de folga habitual</label><select id="pfFolga"></select></div></div>
+      <div class="field"><label for="pfObs">Observações (opcional)</label><input id="pfObs"></div>
+      <div class="field"><label class="esc-ck"><input type="checkbox" id="pfAtivo"> Ativo (desmarque para desativar)</label></div>
+      <div class="err" id="pfErr"></div>
+      <div class="mfoot"><button type="button" id="pfCancel">Cancelar</button><button type="submit" class="primary">Salvar pessoa</button></div>
+    </form>
     <div class="mfoot"><button type="button" class="primary" id="pesOk">Fechar</button></div>
+  </div>
+</div>
+<div class="overlay" id="ovCfg">
+  <form class="modal" id="formCfg">
+    <h3 id="cfgTit">Horários das funções</h3>
+    <div class="hint" style="margin-bottom:10px">Horário padrão de cada função (opcional). Serve para detectar conflitos; cada pessoa pode ter entrada e saída próprias no dia.</div>
+    <div id="cfgBox"></div>
+    <div class="mfoot"><button type="button" id="cfgCancel">Cancelar</button><button type="submit" class="primary">Salvar</button></div>
+  </form>
+</div>
+<div class="overlay" id="ovRep">
+  <form class="modal wide" id="formRep">
+    <h3>Repetir / copiar escala</h3>
+    <div class="field"><label for="repModo">O que fazer</label><select id="repModo"><option value="sem">Copiar uma semana para outras semanas deste mês</option><option value="prox">Repetir uma semana no mês seguinte</option><option value="dia">Copiar um dia para outra data</option></select></div>
+    <div id="repSemBox"><div class="field"><label for="repSemSel">Semana de origem</label><select id="repSemSel"></select></div></div>
+    <div id="repAlvoBox"><div class="field"><label>Semanas de destino</label><div id="repAlvos" style="display:flex;gap:10px;flex-wrap:wrap"></div></div></div>
+    <div id="repDiaBox" hidden><div class="grid2" style="margin:0"><div class="field"><label for="repDia">Dia de origem</label><input type="date" id="repDia"></div><div class="field"><label for="repDest">Copiar para</label><input type="date" id="repDest"></div></div><label class="esc-ck" style="margin-bottom:10px"><input type="checkbox" id="repSemanal"> Repetir toda semana até o fim do mês de destino</label></div>
+    <div style="margin-bottom:10px"><button type="button" id="repPrevBtn">Ver prévia</button></div>
+    <div id="repPrev"></div>
+    <div class="err" id="repErr"></div>
+    <div class="mfoot"><button type="button" id="repCancel">Cancelar</button><button type="submit" class="primary" id="repOk" disabled>Aplicar</button></div>
   </form>
 </div>
 
@@ -324,6 +363,7 @@ async function api(action,payload){
   if(!j.ok)throw new Error(j.error||"Resposta inválida.");return j;
 }
 </script>
+<script src="esc-core.js?v=1795995148"></script>
 <script src="sup-core.js?v=1795708247"></script>
 <script>
 // ============ estado ============
@@ -341,7 +381,13 @@ async function loadSup(){
     checks=all.filter(i=>i.tipo==="check").map(i=>({...i,data:normData(i.data),hora:String(i.hora||"").slice(0,5)}));
     marks=all.filter(i=>i.tipo==="valid").map(i=>({...i,data:normData(i.data),hora:String(i.hora||"").slice(0,5)}));
     recargas=all.filter(i=>i.tipo==="recarga").map(i=>({...i,data:normData(i.data)}));
-    all.filter(i=>i.tipo==="escala").forEach(i=>{try{escalas[String(i.id).slice(4)]=JSON.parse(i.dados)}catch(e){}});
+    escDocs={STREAM:{},DARB:{}};escCfg={STREAM:{},DARB:{}};escPesDoc=null;escOld={};
+    all.filter(i=>i.tipo==="escala").forEach(i=>{try{const id=String(i.id),o=JSON.parse(i.dados);let x;
+      if(x=/^esc-(STREAM|DARB)-(\d{4}-\d{2})$/.exec(id))escDocs[x[1]][x[2]]=o;
+      else if(x=/^esc-cfg-(STREAM|DARB)$/.exec(id))escCfg[x[1]]=o;
+      else if(id==="esc-pessoas")escPesDoc=o;
+      else if(/^esc-\d{4}-\d{2}$/.test(id))escOld[id.slice(4)]=o; // escala antiga (sem operação): fica guardada como backup, não é associada a STREAM nem DARB
+    }catch(e){}});
     supCarregado=true;
     $("supStatus").textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
     showSupBanner("");render();
@@ -503,75 +549,151 @@ $("vtCancel").onclick=()=>$("ovVal").classList.remove("open");
 $("ovVal").addEventListener("click",e=>{if(e.target===$("ovVal"))$("ovVal").classList.remove("open")});
 
 
-// ============ escala (calendário do mês) ============
-const ESC_PESSOAS=["Diego","Felipe","Kaique","Lígia","Eric","João","Rafael"],ESC_DS=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
-let escalas={},escMes=ym(new Date()),escSel=null,escDrag=null;
-function escDoc(m){if(escalas[m])return escalas[m];const ant=Object.keys(escalas).sort().filter(k=>k<m).pop();
-  return {pessoas:ant?escalas[ant].pessoas.map(x=>({...x})):ESC_PESSOAS.map(n=>({nome:n,e:"09:00",s:"16:40"})),dias:{}}}
-async function escSalvar(m){const d=escalas[m];await api("save",{item:{id:"esc-"+m,tipo:"escala",data:m+"-01",hora:"",responsavel:"",fila:0,total:0,status:"",dados:JSON.stringify(d),obs:"(escala do mês - não apagar)",criadoEm:Date.now()}})}
-async function escGravar(){try{await escSalvar(escMes);showSupBanner("")}catch(e){showSupBanner("Erro ao salvar a escala: "+e.message)}renderEscala()}
-function escTurno(e){const h=+String(e||"0").slice(0,2)*60+ +String(e||"0").slice(3,5);return h>=16*60+40?"t":"m"}
-function renderEscala(){
-  const d=escDoc(escMes);escalas[escMes]=d;
-  const [y,mo]=escMes.split("-").map(Number),nome=new Date(y,mo-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
-  const ini=new Date(y,mo-1,1),off=(ini.getDay()+6)%7,tot=new Date(y,mo,0).getDate(),semanas=Math.ceil((off+tot)/7),hj=hoje();
-  let h=`<div class="esc-nav"><button id="escPrev">‹</button><b>${nome}</b><button id="escNext">›</button><button id="escPessoas">Pessoas</button><span class="hint">Clique no + para adicionar, no nome para editar, ou arraste para outro dia.</span></div><div class="esc-scroll"><div class="esc-grid">`;
-  ESC_DS.forEach(x=>h+=`<div class="esc-h">${x}</div>`);
-  for(let c=0;c<semanas*7;c++){
-    const n=c-off+1,ok=n>=1&&n<=tot,ds=ok?escMes+"-"+String(n).padStart(2,"0"):"";
-    if(!ok){h+=`<div class="esc-d fora"></div>`;continue}
-    const lst=(d.dias[ds]||[]).map((x,i)=>({x,i})).sort((a,b)=>String(a.x.e).localeCompare(String(b.x.e)));
-    h+=`<div class="esc-d${ds===hj?" hoje":""}" data-dia="${ds}"><div class="esc-n"><span>${n}</span><button data-add="${ds}" title="Adicionar">+</button></div>`+
-      lst.map(({x,i})=>`<div class="esc-i ${x.f?"f":escTurno(x.e)}" draggable="true" data-dia="${ds}" data-i="${i}">${esc(x.n)}<span>${x.f?"Folga":esc(x.e)+"–"+esc(x.s)}${x.o?" · "+esc(x.o):""}</span></div>`).join("")+`</div>`;
-    if(c%7===6&&c<semanas*7-1&&false){}
+// ============ escala (STREAM e DARB) ============
+const ESC_DS=EscCore.DS,ESC_OPS=EscCore.OPS,ESC_F=EscCore.FUNCS,ESC_PADRAO=["Diego","Felipe","Kaique","Lígia","Eric","João","Rafael"];
+let escDocs={STREAM:{},DARB:{}},escCfg={STREAM:{},DARB:{}},escPesDoc=null,escOld={};
+let escOp="STREAM",escMes=ym(new Date()),escView="cal",escDia=null,escDraft=null,escRep=null,escPesEdit=null;
+const escSlug=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+const escDM=ds=>ds.slice(8)+"/"+ds.slice(5,7);
+function escPessoasLista(){
+  if(escPesDoc&&Array.isArray(escPesDoc.pessoas))return escPesDoc.pessoas;
+  const ks=Object.keys(escOld).sort(),ult=ks.length?escOld[ks[ks.length-1]]:null;
+  const nomes=ult&&ult.pessoas&&ult.pessoas.length?ult.pessoas.map(p=>p.nome):ESC_PADRAO;
+  escPesDoc={pessoas:nomes.map((n,i)=>({id:"p"+escSlug(n),nome:n,cor:EscCore.CORES[i%EscCore.CORES.length],ops:["STREAM","DARB"],pref:"",folga:-1,obs:"",ativo:true}))};
+  return escPesDoc.pessoas}
+const escDocMes=(op,m)=>escDocs[op][m]||(escDocs[op][m]={dias:{}});
+function escCtx(m){return {pessoas:escPessoasLista(),docs:{STREAM:escDocs.STREAM[m]||{dias:{}},DARB:escDocs.DARB[m]||{dias:{}}},cfg:{STREAM:escCfg.STREAM,DARB:escCfg.DARB}}}
+async function escSalvar(id,obj,data){await api("save",{item:{id,tipo:"escala",data:data||hoje(),hora:"",responsavel:"",fila:0,total:0,status:"",dados:JSON.stringify(obj),obs:"(escala - não apagar)",criadoEm:Date.now()}})}
+const escSalvarMes=(op,m)=>escSalvar("esc-"+op+"-"+m,escDocMes(op,m),m+"-01");
+async function escTry(fn){try{await fn();showSupBanner("")}catch(e){showSupBanner("Erro ao salvar a escala: "+e.message)}escRender()}
+const escPes=id=>escPessoasLista().find(p=>p.id===id);
+function escChip(a){const p=escPes(a.p);if(!p)return `<span class="esc-v">?</span>`;
+  return `<span class="esc-c${a.st==="pendente"?" pend":""}${a.st==="folga"?" fol":""}" style="background:${esc(p.cor)};color:${EscCore.contraste(p.cor)}" title="${esc(p.nome)}${a.e?" "+esc(a.e)+"–"+esc(a.s||""):""}${a.o?" · "+esc(a.o):""}">${a.st==="troca"?"⇄ ":""}${esc(p.nome)}${a.st==="folga"?" (folga)":""}</span>`}
+function renderEscala(){escRender()}
+function escRender(){
+  const m=escMes,op=escOp,ctx=escCtx(m),pes=escPessoasLista(),doc=escDocMes(op,m),hj=hoje();
+  const [y,mo]=m.split("-").map(Number),nome=new Date(y,mo-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  const R=EscCore.resumo(ctx,op,m);
+  let h=`<div class="escop">${ESC_OPS.map(o=>`<button data-op="${o}" class="${o===op?"on":""}">${o}</button>`).join("")}</div>
+  <div class="esc-nav"><button id="escYP" title="Ano anterior">«</button><button id="escPrev" title="Mês anterior">‹</button><b>${esc(nome)}</b><button id="escNext" title="Próximo mês">›</button><button id="escYN" title="Próximo ano">»</button><button id="escHoje">Hoje</button>
+  <button id="escVista">${escView==="cal"?"Ver resumo da equipe":"Ver calendário"}</button><button id="escPessoas">Pessoas</button><button id="escCfg">Horários</button><button id="escRepBtn">↻ Repetir / copiar</button></div>`;
+  const leg=pes.filter(p=>p.ativo!==false&&(!p.ops||p.ops.includes(op)));
+  h+=`<div class="esc-leg">${leg.map(p=>`<span class="esc-c" style="background:${esc(p.cor)};color:${EscCore.contraste(p.cor)}">${esc(p.nome)} · ${(R.pessoas[p.id]||{dias:0}).dias} dia${((R.pessoas[p.id]||{dias:0}).dias)===1?"":"s"}</span>`).join("")||'<span class="hint">Nenhuma pessoa cadastrada para '+op+'. Use "Pessoas".</span>'}</div>`;
+  if(escView==="res"){
+    const linhas=pes.filter(p=>R.pessoas[p.id]||(p.ativo!==false&&(!p.ops||p.ops.includes(op))));
+    h+=`<div class="kpis"><div class="card kpi"><div class="lbl">Dias sem cobertura</div><div class="val">${R.semCobertura}</div><div class="note">dias com alguma função vazia</div></div><div class="card kpi"><div class="lbl">Conflitos</div><div class="val ${R.conflitos?"up":""}">${R.conflitos}</div><div class="note">horário, folga ou operação</div></div><div class="card kpi"><div class="lbl">Não confirmados</div><div class="val">${R.pendentes}</div><div class="note">atribuições pendentes</div></div></div>
+    <div class="card" style="overflow-x:auto"><h2 style="margin-top:0">Resumo da equipe · ${op} · ${esc(nome)}</h2><table><tr><th>Pessoa</th><th>Dias escalados</th><th>Atribuições</th><th>1º Horário</th><th>2º Horário</th><th>1ª Validação</th><th>2ª Validação</th><th>Conflitos</th><th>Não conf.</th></tr>${linhas.map(p=>{const r=R.pessoas[p.id]||{dias:0,atrib:0,h1:0,h2:0,v1:0,v2:0,conflitos:0,pendentes:0};return `<tr><td><span class="esc-dot" style="background:${esc(p.cor)}"></span>${esc(p.nome)}${p.ativo===false?' <span class="hint">(desativado)</span>':""}</td><td><b>${r.dias}</b></td><td>${r.atrib}</td><td>${r.h1}</td><td>${r.h2}</td><td>${r.v1}</td><td>${r.v2}</td><td class="${r.conflitos?"up":""}">${r.conflitos}</td><td>${r.pendentes}</td></tr>`}).join("")||'<tr><td colspan="9" class="empty">Sem dados.</td></tr>'}</table>
+    <div class="hint" style="margin-top:8px">“Dias escalados” conta cada dia uma vez; “Atribuições” conta cada função (uma pessoa pode ter mais de uma função no mesmo dia).</div></div>`;
+  }else{
+    h+=`<div class="esc-scroll"><div class="esc-grid">`;ESC_DS.forEach(x=>h+=`<div class="esc-h">${x}</div>`);
+    EscCore.semanas(m).forEach(sem=>sem.forEach(ds=>{
+      if(!ds){h+=`<div class="esc-d fora"></div>`;return}
+      const d=EscCore.diaDe(doc,ds),av=EscCore.avisosDia(ctx,ds,op).filter(x=>x.tipo!=="vazio"),fill=ESC_F.filter(f=>d.f[f.k].some(a=>a.st!=="folga")).length;
+      h+=`<div class="esc-d${ds===hj?" hoje":""}${d.sem?" semx":""}" data-dia="${ds}"><div class="esc-n"><span class="esc-num">${+ds.slice(8)}</span>${d.sem?"":`<span class="esc-cnt ${fill===4?"ok":"pend"}">${fill}/4</span>`}${av.length?`<span class="esc-w" title="${esc(av.map(x=>x.msg).join("\n"))}">⚠ ${av.length}</span>`:""}</div>`+
+        (d.sem?`<div class="esc-sem">Sem expediente</div>`:ESC_F.map(f=>`<div class="esc-l"><i>${f.ab}</i><div>${d.f[f.k].length?d.f[f.k].map(escChip).join(""):'<span class="esc-v">—</span>'}</div></div>`).join(""))+`</div>`}));
+    h+=`</div></div>`;
+    h+=R.lista.length?`<details class="esc-av"${R.lista.some(x=>x.tipo!=="vazio")?" open":""}><summary>Avisos do mês · ${op} (${R.lista.length})</summary>${R.lista.map(x=>`<div class="esc-aw ${x.tipo}"><b>${escDM(x.ds)}</b> ${esc(x.msg)}</div>`).join("")}</details>`:`<div class="hint" style="margin-top:10px">Sem avisos neste mês.</div>`;
   }
-  h+=`</div></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button id="escRep">↻ Repetir uma semana no mês</button><span class="hint">Copia a semana escolhida (por dia da semana) para as semanas seguintes do mês.</span></div>`;
-  $("escBox").innerHTML=h;
-  $("escPrev").onclick=()=>{const x=new Date(y,mo-2,1);escMes=ym(x);renderEscala();escCarregarMes()};
-  $("escNext").onclick=()=>{const x=new Date(y,mo,1);escMes=ym(x);renderEscala();escCarregarMes()};
-  $("escPessoas").onclick=abrirPessoas;$("escRep").onclick=repetirSemana;
-  $("escBox").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>abrirEsc(b.dataset.add,null));
-  $("escBox").querySelectorAll(".esc-i").forEach(el=>{
-    el.onclick=()=>abrirEsc(el.dataset.dia,+el.dataset.i);
-    el.ondragstart=e=>{escDrag={dia:el.dataset.dia,i:+el.dataset.i};e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain","x")}catch(_){}};
-  });
-  $("escBox").querySelectorAll(".esc-d[data-dia]").forEach(el=>{
-    el.ondragover=e=>{if(escDrag){e.preventDefault();el.classList.add("alvo")}};el.ondragleave=()=>el.classList.remove("alvo");
-    el.ondrop=e=>{e.preventDefault();el.classList.remove("alvo");if(!escDrag)return;const dd=escDoc(escMes),a=dd.dias[escDrag.dia]||[],it=a[escDrag.i];const alvo=el.dataset.dia;
-      if(it&&alvo!==escDrag.dia){a.splice(escDrag.i,1);dd.dias[escDrag.dia]=a;(dd.dias[alvo]=dd.dias[alvo]||[]).push(it);escDrag=null;escGravar()}else escDrag=null};
-  });
-}
-function escCarregarMes(){if(!escalas[escMes]&&supCarregado)loadSup()}
-function abrirEsc(dia,i){
-  const d=escDoc(escMes);escSel={dia,i};const it=i!=null?(d.dias[dia]||[])[i]:null;
-  const [yy,mm,dd]=dia.split("-");$("escTit").textContent=(it?"Editar":"Adicionar")+" · "+dd+"/"+mm+" ("+ESC_DS[(new Date(+yy,+mm-1,+dd).getDay()+6)%7]+")";
-  $("escPes").innerHTML=d.pessoas.map(p=>`<option>${esc(p.nome)}</option>`).join("");
-  const pes=it?it.n:d.pessoas[0]?.nome;
-  $("escPes").value=pes;$("escF").checked=!!(it&&it.f);
-  const base=d.pessoas.find(p=>p.nome===pes)||{e:"09:00",s:"16:40"};
-  $("escE").value=it?it.e||"":base.e;$("escS").value=it?it.s||"":base.s;$("escObs").value=it?it.o||"":"";
-  $("escDel").style.display=it?"":"none";$("ovEsc").classList.add("open");
-}
-$("escPes").onchange=()=>{const p=escDoc(escMes).pessoas.find(x=>x.nome===$("escPes").value);if(p){$("escE").value=p.e;$("escS").value=p.s}};
+  $("escBox").innerHTML=h}
+$("escBox").addEventListener("click",e=>{
+  const t=e.target,b=t.closest("button");
+  if(b&&b.dataset.op){escOp=b.dataset.op;escRender();return}
+  if(b){const mv={escYP:-12,escPrev:-1,escNext:1,escYN:12}[b.id];
+    if(mv){escMes=EscCore.addMes(escMes,mv);escRender();return}
+    if(b.id==="escHoje"){escMes=ym(new Date());escRender();return}
+    if(b.id==="escVista"){escView=escView==="cal"?"res":"cal";escRender();return}
+    if(b.id==="escPessoas"){abrirPessoas();return}
+    if(b.id==="escCfg"){abrirCfg();return}
+    if(b.id==="escRepBtn"){abrirRep("sem",null);return}
+    return}
+  const dia=t.closest("[data-dia]");if(dia)escAbrirDia(dia.dataset.dia)});
+
+// ---- formulário do dia ----
+function escOpcoesPessoa(sel){const op=escOp,pes=escPessoasLista();
+  const el=pes.filter(p=>p.ativo!==false&&(!p.ops||p.ops.includes(op)));const extra=sel&&!el.some(p=>p.id===sel)?pes.filter(p=>p.id===sel):[];
+  return `<option value="">Selecione…</option>`+[...el,...extra].map(p=>`<option value="${esc(p.id)}"${p.id===sel?" selected":""}>${esc(p.nome)}</option>`).join("")}
+function escDayHtml(){
+  const cfg=escCfg[escOp]||{};
+  return `<label class="esc-semlbl"><input type="checkbox" id="escSem"${escDraft.sem?" checked":""}> Dia inteiro sem expediente</label><div id="escAv"></div>`+
+  (escDraft.sem?`<div class="hint">Sem expediente: nenhuma função é cobrada neste dia.</div>`:ESC_F.map(f=>{const c=cfg[f.k]||{};
+    return `<div class="esc-fs"><div class="esc-ft"><b>${f.nome}</b><span class="hint">${c.e&&c.s?"padrão "+esc(c.e)+"–"+esc(c.s):"sem horário padrão"}</span><button type="button" data-addf="${f.k}">+ Pessoa</button></div>`+
+    (escDraft.f[f.k].map((a,i)=>`<div class="esc-r"><select data-r="p" data-f="${f.k}" data-i="${i}">${escOpcoesPessoa(a.p)}</select><input type="time" data-r="e" data-f="${f.k}" data-i="${i}" value="${esc(a.e||"")}" title="Entrada" placeholder="${esc(c.e||"")}"><input type="time" data-r="s" data-f="${f.k}" data-i="${i}" value="${esc(a.s||"")}" title="Saída"><select data-r="st" data-f="${f.k}" data-i="${i}">${EscCore.SITUACOES.map(([v,l])=>`<option value="${v}"${(a.st||"confirmado")===v?" selected":""}>${l}</option>`).join("")}</select><input data-r="o" data-f="${f.k}" data-i="${i}" value="${esc(a.o||"")}" placeholder="Observação"><button type="button" data-rm="${f.k}|${i}" title="Remover">✕</button></div>`).join("")||`<div class="esc-v2">Sem responsável</div>`)+`</div>`}).join(""))}
+function escAvisosModal(){
+  const ctx=escCtx(escMes),doc=escDocMes(escOp,escMes);ctx.docs[escOp]={dias:{...doc.dias,[escDia]:escDraft}};
+  const av=EscCore.avisosDia(ctx,escDia,escOp);const el=$("escAv");if(!el)return;
+  el.innerHTML=av.length?av.map(x=>`<div class="esc-aw ${x.tipo}">⚠ ${esc(x.msg)}</div>`).join(""):'<div class="hint">Sem avisos para este dia.</div>'}
+function escAbrirDia(ds){escDia=ds;escDraft=EscCore.clone(EscCore.diaDe(escDocMes(escOp,escMes),ds));
+  const [yy,mm,dd]=ds.split("-");$("escTit").textContent=escOp+" · "+dd+"/"+mm+" ("+ESC_DS[EscCore.diaSem(ds)]+")";
+  $("escErr").textContent="";$("escDayBox").innerHTML=escDayHtml();escAvisosModal();$("ovEsc").classList.add("open")}
+$("escDayBox").addEventListener("click",e=>{
+  const a=e.target.closest("[data-addf]");if(a){escDraft.f[a.dataset.addf].push({p:"",e:"",s:"",st:"confirmado",o:""});$("escDayBox").innerHTML=escDayHtml();escAvisosModal();return}
+  const r=e.target.closest("[data-rm]");if(r){const [f,i]=r.dataset.rm.split("|");escDraft.f[f].splice(+i,1);$("escDayBox").innerHTML=escDayHtml();escAvisosModal()}});
+$("escDayBox").addEventListener("change",e=>{const t=e.target;
+  if(t.id==="escSem"){escDraft.sem=t.checked?1:0;$("escDayBox").innerHTML=escDayHtml();escAvisosModal();return}
+  if(t.dataset.r){escDraft.f[t.dataset.f][+t.dataset.i][t.dataset.r]=t.value;escAvisosModal()}});
+$("escDayBox").addEventListener("input",e=>{const t=e.target;if(t.dataset.r==="o"){escDraft.f[t.dataset.f][+t.dataset.i].o=t.value}});
 $("escCancel").onclick=()=>$("ovEsc").classList.remove("open");
 $("ovEsc").addEventListener("click",e=>{if(e.target===$("ovEsc"))$("ovEsc").classList.remove("open")});
-$("formEsc").onsubmit=e=>{e.preventDefault();const d=escDoc(escMes),{dia,i}=escSel,f=$("escF").checked;
-  const it={n:$("escPes").value,e:f?"":$("escE").value,s:f?"":$("escS").value,o:$("escObs").value.trim()};if(f)it.f=1
-  d.dias[dia]=d.dias[dia]||[];if(i!=null)d.dias[dia][i]=it;else d.dias[dia].push(it);$("ovEsc").classList.remove("open");escalas[escMes]=d;escGravar()};
-$("escDel").onclick=()=>{const d=escDoc(escMes),{dia,i}=escSel;(d.dias[dia]||[]).splice(i,1);$("ovEsc").classList.remove("open");escGravar()};
-function abrirPessoas(){const d=escDoc(escMes);
-  $("pesLista").innerHTML=d.pessoas.map((p,i)=>`<div class="grid2" style="margin:0 0 6px;align-items:end"><div class="field" style="margin:0"><label>${esc(p.nome)} · padrão</label><div style="display:flex;gap:6px"><input type="time" data-pe="${i}" value="${esc(p.e)}"><input type="time" data-ps="${i}" value="${esc(p.s)}"></div></div><button type="button" data-prm="${i}">Remover</button></div>`).join("");
-  $("ovPes").classList.add("open")}
-$("pesLista").addEventListener("input",e=>{const d=escDoc(escMes),i=e.target.dataset.pe??e.target.dataset.ps;if(i==null)return;if(e.target.dataset.pe!=null)d.pessoas[i].e=e.target.value;else d.pessoas[i].s=e.target.value});
-$("pesLista").addEventListener("click",e=>{const b=e.target.closest("[data-prm]");if(!b)return;escDoc(escMes).pessoas.splice(+b.dataset.prm,1);abrirPessoas()});
-$("pesAdd").onclick=()=>{const n=$("pesNome").value.trim();if(!n)return;const d=escDoc(escMes);escalas[escMes]=d;if(!d.pessoas.some(p=>p.nome.toLowerCase()===n.toLowerCase()))d.pessoas.push({nome:n,e:"09:00",s:"16:40"});$("pesNome").value="";abrirPessoas()};
-$("pesOk").onclick=()=>{$("ovPes").classList.remove("open");escGravar()};
-$("formPes").onsubmit=e=>e.preventDefault();
-function repetirSemana(){const d=escDoc(escMes),[y,mo]=escMes.split("-").map(Number),tot=new Date(y,mo,0).getDate(),off=(new Date(y,mo-1,1).getDay()+6)%7,sem=Math.ceil((off+tot)/7);
-  const r=prompt("Repetir qual semana do mês? (1 a "+sem+"). Ela será copiada para as semanas seguintes, substituindo o que já existe nelas.","1");if(!r)return;const w=+r;if(!(w>=1&&w<=sem))return;
-  const dia=(w0,k)=>{const n=w0*7+k-off+1;return n>=1&&n<=tot?escMes+"-"+String(n).padStart(2,"0"):null};
-  for(let s2=w;s2<sem;s2++)for(let k=0;k<7;k++){const o=dia(w-1,k),t=dia(s2,k);if(!t)continue;d.dias[t]=o?JSON.parse(JSON.stringify(d.dias[o]||[])):[]}
-  escalas[escMes]=d;escGravar()}
+function escValida(){for(const f of ESC_F)for(const a of escDraft.f[f.k])if(!a.p){$("escErr").textContent="Escolha a pessoa em todas as linhas de "+f.nome+" ou remova a linha.";return false}return true}
+function escAplicaDraft(){const doc=escDocMes(escOp,escMes);
+  if(!escDraft.sem)escDraft.f=Object.fromEntries(ESC_F.map(f=>[f.k,escDraft.f[f.k]]));
+  if(EscCore.temConteudo(escDraft))doc.dias[escDia]=EscCore.clone(escDraft);else delete doc.dias[escDia]}
+$("formEsc").onsubmit=e=>{e.preventDefault();if(!escValida())return;escAplicaDraft();$("ovEsc").classList.remove("open");const op=escOp,m=escMes;escTry(()=>escSalvarMes(op,m))};
+$("escLimpar").onclick=()=>{if(!confirm("Limpar todas as atribuições deste dia?"))return;delete escDocMes(escOp,escMes).dias[escDia];$("ovEsc").classList.remove("open");const op=escOp,m=escMes;escTry(()=>escSalvarMes(op,m))};
+$("escCopiaDia").onclick=async()=>{if(!escValida())return;escAplicaDraft();$("ovEsc").classList.remove("open");const op=escOp,m=escMes,ds=escDia;
+  try{await escSalvarMes(op,m);showSupBanner("")}catch(e){showSupBanner("Erro ao salvar a escala: "+e.message)}escRender();abrirRep("dia",ds)};
+
+// ---- pessoas ----
+function pesLista(){const pes=escPessoasLista();
+  $("pesLista").innerHTML=pes.map(p=>`<div class="esc-pl"><span class="esc-dot" style="background:${esc(p.cor)}"></span><div style="flex:1;min-width:0"><b>${esc(p.nome)}</b>${p.ativo===false?' <span class="hint">(desativado)</span>':""}<div class="hint">${(p.ops||[]).join(" + ")||"sem operação"}${p.folga>=0?" · folga "+ESC_DS[p.folga]:""}${p.pref?" · "+esc(p.pref):""}</div></div><button type="button" data-pe="${esc(p.id)}">Editar</button></div>`).join("")||'<div class="empty">Ninguém cadastrado.</div>'}
+function pesForm(p){escPesEdit=p;const f=$("pesForm");
+  $("pfNome").value=p.nome||"";$("pfCor").value=p.cor||"#2563eb";$("pfS").checked=(p.ops||[]).includes("STREAM");$("pfD").checked=(p.ops||[]).includes("DARB");
+  $("pfPref").value=p.pref||"";$("pfFolga").value=String(p.folga==null?-1:p.folga);$("pfObs").value=p.obs||"";$("pfAtivo").checked=p.ativo!==false;$("pfErr").textContent="";f.hidden=false;$("pfNome").focus()}
+function abrirPessoas(){pesLista();$("pesForm").hidden=true;$("ovPes").classList.add("open")}
+$("pfFolga").innerHTML='<option value="-1">Nenhum</option>'+ESC_DS.map((d,i)=>`<option value="${i}">${d}</option>`).join("");
+$("pesLista").addEventListener("click",e=>{const b=e.target.closest("[data-pe]");if(b)pesForm(escPessoasLista().find(p=>p.id===b.dataset.pe)||{})});
+$("pesNovo").onclick=()=>{const usadas=escPessoasLista().map(p=>p.cor);pesForm({nome:"",cor:EscCore.CORES.find(c=>!usadas.includes(c))||EscCore.CORES[usadas.length%EscCore.CORES.length],ops:[escOp],folga:-1,ativo:true,novo:1})};
+$("pfCancel").onclick=()=>{$("pesForm").hidden=true};
+$("pesForm").onsubmit=e=>{e.preventDefault();const nome=$("pfNome").value.trim(),ops=[$("pfS").checked&&"STREAM",$("pfD").checked&&"DARB"].filter(Boolean);
+  if(!nome){$("pfErr").textContent="Informe o nome.";return}if(!ops.length){$("pfErr").textContent="Marque STREAM, DARB ou as duas.";return}
+  const lista=escPessoasLista();if(lista.some(p=>p.id!==escPesEdit.id&&p.nome.toLowerCase()===nome.toLowerCase())){$("pfErr").textContent="Já existe uma pessoa com esse nome.";return}
+  const novo={...escPesEdit,nome,cor:$("pfCor").value,ops,pref:$("pfPref").value.trim(),folga:+$("pfFolga").value,obs:$("pfObs").value.trim(),ativo:$("pfAtivo").checked};delete novo.novo;
+  if(escPesEdit.novo){novo.id="p"+Date.now().toString(36);lista.push(novo)}else{const i=lista.findIndex(p=>p.id===escPesEdit.id);lista[i]=novo}
+  escPesDoc={pessoas:lista};$("pesForm").hidden=true;pesLista();escTry(()=>escSalvar("esc-pessoas",escPesDoc))};
+$("pesOk").onclick=()=>{$("ovPes").classList.remove("open");escRender()};
+
+// ---- horários das funções ----
+function abrirCfg(){const c=escCfg[escOp]||{};$("cfgTit").textContent="Horários das funções · "+escOp;
+  $("cfgBox").innerHTML=ESC_F.map(f=>`<div class="grid2" style="margin:0 0 8px;align-items:end"><div class="field" style="margin:0"><label>${f.nome} · entrada</label><input type="time" data-cf="${f.k}|e" value="${esc((c[f.k]||{}).e||"")}"></div><div class="field" style="margin:0"><label>saída</label><input type="time" data-cf="${f.k}|s" value="${esc((c[f.k]||{}).s||"")}"></div></div>`).join("");$("ovCfg").classList.add("open")}
+$("cfgCancel").onclick=()=>$("ovCfg").classList.remove("open");
+$("formCfg").onsubmit=e=>{e.preventDefault();const c={};document.querySelectorAll("[data-cf]").forEach(i=>{const [k,x]=i.dataset.cf.split("|");(c[k]=c[k]||{})[x]=i.value});escCfg[escOp]=c;$("ovCfg").classList.remove("open");const op=escOp;escTry(()=>escSalvar("esc-cfg-"+op,c))};
+
+// ---- repetir / copiar (com prévia) ----
+function abrirRep(modo,ds){escRep={modo:modo||"sem",pares:null,op:escOp,mes:escMes};
+  $("repModo").value=escRep.modo;$("repDia").value=ds||escDia||escMes+"-01";$("repDest").value="";$("repSemanal").checked=false;repCampos();$("repPrev").innerHTML="";$("repOk").disabled=true;$("repErr").textContent="";$("ovRep").classList.add("open")}
+function repCampos(){const modo=$("repModo").value,sems=EscCore.semanas(escMes);
+  $("repSemBox").hidden=modo==="dia";$("repDiaBox").hidden=modo!=="dia";$("repAlvoBox").hidden=modo!=="sem";
+  $("repSemSel").innerHTML=sems.map((s,i)=>{const d=s.filter(Boolean);return `<option value="${i}">Semana ${i+1} (${escDM(d[0])} – ${escDM(d[d.length-1])})</option>`}).join("");
+  $("repAlvos").innerHTML=sems.map((s,i)=>{const d=s.filter(Boolean);return `<label class="esc-ck"><input type="checkbox" data-aw="${i}" checked> Sem. ${i+1}</label>`}).join("");
+  $("repPrev").innerHTML="";$("repOk").disabled=true}
+$("repModo").onchange=repCampos;
+["repSemSel","repDia","repDest","repSemanal"].forEach(id=>$(id).onchange=()=>{$("repPrev").innerHTML="";$("repOk").disabled=true});
+$("repAlvos").onchange=()=>{$("repPrev").innerHTML="";$("repOk").disabled=true};
+function repPares(){const modo=$("repModo").value,sems=EscCore.semanas(escMes);
+  if(modo==="sem"){const o=+$("repSemSel").value,alvos=[...$("repAlvos").querySelectorAll("input:checked")].map(i=>+i.dataset.aw).filter(i=>i!==o);if(!alvos.length)return{erro:"Marque ao menos uma semana de destino (diferente da origem)."};
+    return {origemMes:escMes,destMes:escMes,pares:EscCore.paresSemana(sems[o],alvos.map(i=>sems[i]))}}
+  if(modo==="prox"){const prox=EscCore.addMes(escMes,1);return {origemMes:escMes,destMes:prox,pares:EscCore.paresSemana(sems[+$("repSemSel").value],EscCore.semanas(prox))}}
+  const de=$("repDia").value,para=$("repDest").value;if(!de||!para)return{erro:"Informe o dia de origem e o dia de destino."};
+  const pares=[{de,para}];if($("repSemanal").checked){const m=EscCore.mesDe(para);let d=new Date(+para.slice(0,4),+para.slice(5,7)-1,+para.slice(8)+7);while(ym(d)===m){pares.push({de,para:m+"-"+String(d.getDate()).padStart(2,"0")});d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)}}
+  return {origemMes:EscCore.mesDe(de),destMes:EscCore.mesDe(para),pares}}
+$("repPrevBtn").onclick=()=>{const r=repPares();if(r.erro){$("repErr").textContent=r.erro;return}$("repErr").textContent="";
+  const o=escDocMes(escOp,r.origemMes),d=escDocMes(escOp,r.destMes),plano=EscCore.planoCopia(o,d,r.pares);escRep={...escRep,plano,origemMes:r.origemMes,destMes:r.destMes,op:escOp};
+  const n=a=>plano.filter(p=>p.acao===a).length,rot={criar:"cria",substituir:"substitui",igual:"já igual",vazio:"origem vazia (nada a copiar)"};
+  $("repPrev").innerHTML=`<div class="esc-prev"><b>Prévia · ${escOp}</b>: ${n("criar")} dia(s) novo(s), ${n("substituir")} com escala existente (serão substituídos só se você marcar abaixo), ${n("igual")} já iguais, ${n("vazio")} sem origem.</div><div class="esc-prevl">${plano.map(p=>`<div class="esc-pv ${p.acao}">${escDM(p.de)} → ${escDM(p.para)}<span>${rot[p.acao]}</span></div>`).join("")||'<div class="hint">Nada a copiar.</div>'}</div>`+(n("substituir")?`<label class="esc-semlbl"><input type="checkbox" id="repSubst"> Substituir os ${n("substituir")} dia(s) que já têm escala</label>`:"");
+  $("repOk").disabled=!(n("criar")||n("substituir"))};
+$("repCancel").onclick=()=>$("ovRep").classList.remove("open");
+$("formRep").onsubmit=e=>{e.preventDefault();if(!escRep.plano)return;const op=escRep.op,subst=!!($("repSubst")&&$("repSubst").checked);
+  const o=escDocMes(op,escRep.origemMes),d=escDocMes(op,escRep.destMes);EscCore.aplicaCopia(o,d,escRep.plano,subst);$("ovRep").classList.remove("open");const dm=escRep.destMes;escMes=dm;escTry(()=>escSalvarMes(op,dm))};
 
 // ============ navegação ============
 document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{sub=b.dataset.sub;location.hash=sub==="check"?"":sub;render();if((sub==="valid"||sub==="cred")&&!valRes)loadVal(false)});
@@ -580,7 +702,7 @@ $("sDate").onchange=()=>{if($("sDate").value){supDia=$("sDate").value;supConfirm
 function mudaDia(n){const [y,m,d]=supDia.split("-").map(Number);const x=new Date(y,m-1,d+n);supDia=ym(x)+"-"+String(x.getDate()).padStart(2,"0");supConfirm=null;render()}
 $("dPrev").onclick=()=>mudaDia(-1);$("dNext").onclick=()=>mudaDia(1);
 render();loadSup().then(()=>{if(sub==="valid"||sub==="cred")loadVal(false)});
-setInterval(()=>{if(!["ovSup","ovCk","ovVal"].some(id=>$(id).classList.contains("open")))loadSup()},60000);
+setInterval(()=>{if(!["ovSup","ovCk","ovVal","ovEsc","ovPes","ovCfg","ovRep"].some(id=>$(id).classList.contains("open")))loadSup()},60000);
 </script>
 </body>
 </html>
