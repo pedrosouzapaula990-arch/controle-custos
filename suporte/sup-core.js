@@ -183,12 +183,24 @@ const SupCore = (() => {
       (!f.status || (f.status === "pend" ? !e.marca : !!e.marca)) &&
       (!f.vendedor || (e.vendedor || "(sem vendedor)") === f.vendedor) && (!f.tipo || e.tipo === f.tipo));
   }
+  const mesAnt = m => { const [y, mo] = m.split("-").map(Number); if (!y) return ""; const d = new Date(y, mo - 2, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+  // clientes tratados (um cliente conta uma vez só), por mês da marcação
+  function tratadosPorMes(marks) {
+    const vistos = new Set(), meses = {};
+    (marks || []).forEach(m => {
+      if (!m) return; let d = {}; try { d = typeof m.dados === "string" ? JSON.parse(m.dados) : (m.dados || {}); } catch (e) {}
+      const k = (d.base || "") + "|" + (d.lead || m.id), mes = String(m.data || "").slice(0, 7);
+      if (vistos.has(k)) return; vistos.add(k); meses[mes] = (meses[mes] || 0) + 1;
+    });
+    return { total: vistos.size, meses };
+  }
   function kpisValidacao(res, marks) {
     const all = filtrarErros(res, marks, {});
     const pend = all.filter(e => !e.marca);
     return { erros: pend.filter(e => e.nivel === "erro").length, alertas: pend.filter(e => e.nivel === "alerta").length,
-      // Tratados = tudo que foi marcado no mês (registro permanente): não some quando o lead é corrigido e o erro deixa de aparecer
-      tratados: (marks || []).filter(m => m && String(m.data || "").slice(0, 7) === String(res?.mes || "")).length, total: all.length,
+      // Tratados = acumulado de TODOS os clientes já marcados (registro permanente, não zera na virada do mês nem some quando o erro é corrigido na base)
+      tratados: tratadosPorMes(marks).total, tratadosMes: tratadosPorMes(marks).meses[String(res?.mes || "")] || 0,
+      tratadosAnt: tratadosPorMes(marks).meses[mesAnt(String(res?.mes || ""))] || 0, total: all.length,
       vendErros: all.filter(e => e.marca?.status === "vendedor").length };
   }
   // Agrupa os pontos por lead: um lead com vários problemas aparece uma vez só
