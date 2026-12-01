@@ -194,6 +194,26 @@ const SupCore = (() => {
     });
     return { total: vistos.size, meses };
   }
+  // Quem tratou: clientes tratados por responsável e por situação (sem justificativa). per = "mes" | "ant" | "tudo"
+  function htmlTratadores(marks, per, mes) {
+    const mesOk = per === "mes" ? mes : per === "ant" ? mesAnt(mes) : null;
+    const por = {}, tot = new Set(), pontos = { n: 0 };
+    (marks || []).forEach(m => {
+      if (!m || (mesOk && String(m.data || "").slice(0, 7) !== mesOk)) return;
+      let d = {}; try { d = typeof m.dados === "string" ? JSON.parse(m.dados) : (m.dados || {}); } catch (e) {}
+      const k = (d.base || "") + "|" + (d.lead || m.id), r = m.responsavel || "(sem nome)", st = m.status || "certo";
+      pontos.n++; tot.add(k);
+      const o = por[r] || (por[r] = { total: new Set(), st: {} });
+      o.total.add(k); (o.st[st] = o.st[st] || new Set()).add(k);
+    });
+    const sts = Object.keys(VST), linhas = Object.entries(por).sort((a, b) => b[1].total.size - a[1].total.size), mx = Math.max(1, ...linhas.map(l => l[1].total.size));
+    const nm = x => String(x).toLocaleString("pt-BR");
+    const opt = (v, t) => `<option value="${v}"${v === per ? " selected" : ""}>${t}</option>`;
+    return `<div class="card" style="margin-bottom:12px"><div class="toolbar" style="margin-bottom:8px"><h2 style="margin:0">Quem tratou</h2><select id="vtPer" style="max-width:200px">${opt("mes", "Este mês")}${opt("ant", "Mês anterior")}${opt("tudo", "Acumulado")}</select></div>
+      <div style="overflow-x:auto"><table><tr><th>Responsável</th><th>Clientes tratados</th>${sts.map(x => `<th>${esc(VST[x].t)}</th>`).join("")}</tr>
+      ${linhas.map(([r, o]) => `<tr><td><b>${esc(r)}</b></td><td><div style="display:flex;align-items:center;gap:8px"><b>${nm(o.total.size)}</b><div class="bar-track" style="flex:1;min-width:60px"><div class="bar" style="width:${Math.max(3, o.total.size / mx * 100)}%"></div></div></div></td>${sts.map(x => `<td>${nm((o.st[x] || new Set()).size)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${sts.length + 2}" class="empty">Ninguém tratou nada neste período.</td></tr>`}</table></div>
+      <div class="hint" style="margin-top:6px">${nm(tot.size)} cliente${tot.size === 1 ? "" : "s"} no período (${nm(pontos.n)} ponto${pontos.n === 1 ? "" : "s"} tratados). Um cliente com vários pontos conta uma vez.</div></div>`;
+  }
   function kpisValidacao(res, marks) {
     const all = filtrarErros(res, marks, {});
     const pend = all.filter(e => !e.marca);
@@ -503,5 +523,5 @@ const SupCore = (() => {
     return l.join("\n");
   }
   return { DEF, TURNOS, ST, VST, LIMITE, minAgora, hm2min, turnoDe, horaDe, disparos, resp, tarefas, parseDados, tarefasDoDia, ckId, htmlChecklist, renderHora, textoWhats, curto,
-    puxarKommo, vId, filtrarErros, kpisValidacao, htmlListaValidacao, htmlPorVendedor, htmlQualidadeVendedor, htmlAtivos, htmlDashboard, htmlMeta, calcMeta, htmlBasesInfo, infoSaldo, calcSaldo, htmlCredito };
+    puxarKommo, vId, filtrarErros, kpisValidacao, htmlTratadores, htmlListaValidacao, htmlPorVendedor, htmlQualidadeVendedor, htmlAtivos, htmlDashboard, htmlMeta, calcMeta, htmlBasesInfo, infoSaldo, calcSaldo, htmlCredito };
 })();

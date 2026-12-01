@@ -309,6 +309,7 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
         <div class="card kpi"><div class="lbl">Tratados</div><div class="val" id="vTrat">—</div><div class="note" id="vTotN"></div></div>
         <div class="card kpi"><div class="lbl">Erros de vendedor</div><div class="val" id="vVend">—</div><div class="note">apontados pelo suporte</div></div>
       </div>
+      <div id="vTrt"></div>
       <div class="grid2">
         <div class="card"><h2>Erros por vendedor</h2><div id="vPorVend"></div></div>
         <div id="vQual"></div>
@@ -449,7 +450,7 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
   </form>
 </div>
 
-<script src="suporte/sup-core.js?v=1796150689"></script>
+<script src="suporte/sup-core.js?v=1796152399"></script>
 <script>
 // ====== CONFIGURAÇÃO: cole aqui a URL do Web App do Apps Script ======
 const API_URL = "https://script.google.com/macros/s/AKfycby4poOb53Ar1FQ9IGSeeMScNtIkbFwJjhDqIWfgPqjZz-8alFa7NNWt9Exg9jnK-AGtCQ/exec";
@@ -889,10 +890,12 @@ async function loadVal(forcar,tent){
     else showSupBanner("Erro ao calcular a validação: "+e.message)}
   finally{valCarregando=false;if(retry)setTimeout(()=>loadVal(false,tent+1),8000);else{$("vAtual").disabled=false;$("vAtual").textContent="↻ Recalcular"}renderSup();if(pagina==="calc"&&calcSub==="meta")renderCalcSub()}
 }
+let vtPer="mes";
 function renderValid(){
   $("vBases").innerHTML=SupCore.htmlBasesInfo(valRes);if(!valRes)return;
   const k=SupCore.kpisValidacao(valRes,supMarks);
   $("vErr").textContent=k.erros;$("vErr").className="val"+(k.erros?" up":"");$("vAl").textContent=k.alertas;$("vTrat").textContent=k.tratados.toLocaleString("pt-BR");$("vTotN").textContent="acumulado · "+k.tratadosMes+" neste mês, "+k.tratadosAnt+" no mês anterior · fica registrado";$("vVend").textContent=k.vendErros;
+  $("vTrt").innerHTML=SupCore.htmlTratadores(supMarks,vtPer,valRes.mes);if($("vtPer"))$("vtPer").onchange=()=>{vtPer=$("vtPer").value;renderValid()};
   $("vPorVend").innerHTML=SupCore.htmlPorVendedor(valRes,supMarks);$("vQual").innerHTML=SupCore.htmlQualidadeVendedor(valRes);
   const opt=(id,vals,todos)=>{const cur=$(id).value;$(id).innerHTML=`<option value="">${todos}</option>`+vals.map(t=>`<option ${t===cur?"selected":""}>${esc(t)}</option>`).join("")};
   opt("fvTp",[...new Set(valRes.erros.map(e=>e.tipo))].sort(),"Todos os tipos");
