@@ -4,6 +4,9 @@ import { getStore } from "@netlify/blobs";
 const APPS = "https://script.google.com/macros/s/AKfycby4poOb53Ar1FQ9IGSeeMScNtIkbFwJjhDqIWfgPqjZz-8alFa7NNWt9Exg9jnK-AGtCQ/exec";
 const CONTA = "act_1583593523071280";
 const V = "v21.0";
+// O Meta mostra o gasto sem o imposto: colocando R$ 1.000 na BM aparecem R$ 880. Por isso o custo real = valor do Meta / (1 - 12%).
+const IMPOSTO = 0.12, FATOR = 1 / (1 - IMPOSTO);
+const r2 = n => Math.round(n * 100) / 100;
 const TZ = "America/Sao_Paulo";
 const DIAS = 45;
 const CUSTO_DESDE = "2026-12-01"; // gasto do Meta vira lançamento na aba Custos a partir desta data
@@ -29,7 +32,7 @@ export default async (req) => {
       if (j.error) return json({ ok: false, error: "Meta: " + (j.error.message || JSON.stringify(j.error)) }, 502);
       for (const x of j.data || []) {
         (x.actions || []).forEach(a => { tipos[a.action_type] = (tipos[a.action_type] || 0) + (+a.value || 0); });
-        linhas.push({ data: x.date_start, campanhaId: String(x.campaign_id), campanha: x.campaign_name, gasto: +x.spend || 0, impressoes: +x.impressions || 0, cliques: +x.clicks || 0, ctr: +x.ctr || 0, cpc: +x.cpc || 0, conversas: pega(x.actions, CONVERSA), assinaturas: pega(x.actions, ASSINA), acoes: JSON.stringify(x.actions || []).slice(0, 1500) });
+        linhas.push({ data: x.date_start, campanhaId: String(x.campaign_id), campanha: x.campaign_name, gasto: r2((+x.spend || 0) * FATOR), impressoes: +x.impressions || 0, cliques: +x.clicks || 0, ctr: +x.ctr || 0, cpc: r2((+x.cpc || 0) * FATOR), conversas: pega(x.actions, CONVERSA), assinaturas: pega(x.actions, ASSINA), acoes: JSON.stringify(x.actions || []).slice(0, 1500) });
       }
       u = j.paging && j.paging.next || null;
     }
