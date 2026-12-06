@@ -4,7 +4,7 @@ import { getStore } from "@netlify/blobs";
 const APPS = "https://script.google.com/macros/s/AKfycby4poOb53Ar1FQ9IGSeeMScNtIkbFwJjhDqIWfgPqjZz-8alFa7NNWt9Exg9jnK-AGtCQ/exec";
 const CONTA = "act_1583593523071280";
 const V = "v21.0";
-// O Meta mostra o gasto sem o imposto: colocando R$ 1.000 na BM aparecem R$ 880. Por isso o custo real = valor do Meta / (1 - 12%).
+// O Meta mostra o gasto sem o imposto: colocando R$ 1.000 na BM aparecem R$ 880. O Dashboard mostra o valor da BM; só o lançamento na aba Custos usa o custo real = valor do Meta / (1 - 12%).
 const IMPOSTO = 0.12, FATOR = 1 / (1 - IMPOSTO);
 const r2 = n => Math.round(n * 100) / 100;
 const TZ = "America/Sao_Paulo";
@@ -32,7 +32,7 @@ export default async (req) => {
       if (j.error) return json({ ok: false, error: "Meta: " + (j.error.message || JSON.stringify(j.error)) }, 502);
       for (const x of j.data || []) {
         (x.actions || []).forEach(a => { tipos[a.action_type] = (tipos[a.action_type] || 0) + (+a.value || 0); });
-        linhas.push({ data: x.date_start, campanhaId: String(x.campaign_id), campanha: x.campaign_name, gasto: r2((+x.spend || 0) * FATOR), impressoes: +x.impressions || 0, cliques: +x.clicks || 0, ctr: +x.ctr || 0, cpc: r2((+x.cpc || 0) * FATOR), conversas: pega(x.actions, CONVERSA), assinaturas: pega(x.actions, ASSINA), acoes: JSON.stringify(x.actions || []).slice(0, 1500) });
+        linhas.push({ data: x.date_start, campanhaId: String(x.campaign_id), campanha: x.campaign_name, gasto: +x.spend || 0, impressoes: +x.impressions || 0, cliques: +x.clicks || 0, ctr: +x.ctr || 0, cpc: +x.cpc || 0, conversas: pega(x.actions, CONVERSA), assinaturas: pega(x.actions, ASSINA), acoes: JSON.stringify(x.actions || []).slice(0, 1500) });
       }
       u = j.paging && j.paging.next || null;
     }
@@ -44,7 +44,7 @@ export default async (req) => {
     await store.setJSON("ultima", { em: new Date().toISOString() });
     const porDia = {};
     linhas.forEach(l => { porDia[l.data] = (porDia[l.data] || 0) + l.gasto; });
-    const diario = Object.entries(porDia).filter(([d]) => d >= CUSTO_DESDE).map(([data, gasto]) => ({ data, gasto: Math.round(gasto * 100) / 100 }));
+    const diario = Object.entries(porDia).filter(([d]) => d >= CUSTO_DESDE).map(([data, gasto]) => ({ data, gasto: r2(gasto * FATOR) }));
     const r = await fetch(APPS, { method: "POST", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "importarMeta", segredo: process.env.IMPORT_SECRET, desde, linhas, diario }), redirect: "follow" });
     const j = JSON.parse(await r.text());
     if (!j.ok) return json({ ok: false, error: j.error || "Apps Script recusou" }, 502);
