@@ -871,7 +871,8 @@ function importarMeta_(p) {
     if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, META_COLS.length).clearContent();
     if (todas.length) sh.getRange(2, 1, todas.length, META_COLS.length).setValues(todas);
     PropertiesService.getScriptProperties().setProperty("META_ULTIMA", new Date().toISOString());
-    return { ok: true, gravadas: novas.length, total: todas.length };
+    const lanc = lancarMetaCustos_(p.diario || []);
+    return { ok: true, gravadas: novas.length, total: todas.length, custosNovos: lanc.novos, custosAtualizados: lanc.atualizados };
   } finally { lock.releaseLock(); }
 }
 function metaList_() {
@@ -887,4 +888,22 @@ function metaList_() {
     return o;
   });
   return { ok: true, items: items, ultima: PropertiesService.getScriptProperties().getProperty("META_ULTIMA") || "" };
+}
+
+// Lança (ou atualiza) o gasto de cada dia do Meta como custo na aba "Custos": um lançamento por dia, id "meta-AAAA-MM-DD"
+function lancarMetaCustos_(diario) {
+  if (!diario.length) return { novos: 0, atualizados: 0 };
+  const sh = aba_("Custos"), cols = ABAS.Custos, last = sh.getLastRow();
+  const ids = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(r => String(r[0])) : [];
+  const novas = []; let atualizados = 0;
+  diario.forEach(d => {
+    const id = "meta-" + d.data, valor = Math.round((Number(d.gasto) || 0) * 100) / 100, i = ids.indexOf(id);
+    if (i >= 0) { sh.getRange(i + 2, cols.indexOf("valor") + 1).setValue(valor); atualizados++; }
+    else {
+      const o = { id: id, data: d.data, descricao: "Meta Ads - gasto do dia (automático)", categoria: "Anúncios (Meta Ads)", valor: valor, pagoPor: "Meta Ads", status: "pago", obs: "Lançado automaticamente pela extração do Meta", criadoEm: Date.now(), mesRef: d.data.slice(0, 7), comprovante: "" };
+      novas.push(cols.map(c => o[c]));
+    }
+  });
+  if (novas.length) sh.getRange(last + 1, 1, novas.length, cols.length).setValues(novas);
+  return { novos: novas.length, atualizados: atualizados };
 }

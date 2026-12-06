@@ -6,6 +6,7 @@ const CONTA = "act_1583593523071280";
 const V = "v21.0";
 const TZ = "America/Sao_Paulo";
 const DIAS = 45;
+const CUSTO_DESDE = "2026-12-01"; // gasto do Meta vira lançamento na aba Custos a partir desta data
 const CONVERSA = ["onsite_conversion.messaging_conversation_started_7d"];
 const ASSINA = ["offsite_conversion.fb_pixel_custom", "omni_subscribe", "subscribe_total", "offsite_conversion.fb_pixel_subscribe", "subscribe_website", "subscribe_mobile_app", "onsite_web_subscribe"];
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -38,10 +39,13 @@ export default async (req) => {
     const slim = linhas.map(({ acoes, ...o }) => o);
     await store.setJSON("linhas", antigo.filter(x => x.data < desde).concat(slim));
     await store.setJSON("ultima", { em: new Date().toISOString() });
-    const r = await fetch(APPS, { method: "POST", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "importarMeta", segredo: process.env.IMPORT_SECRET, desde, linhas }), redirect: "follow" });
+    const porDia = {};
+    linhas.forEach(l => { porDia[l.data] = (porDia[l.data] || 0) + l.gasto; });
+    const diario = Object.entries(porDia).filter(([d]) => d >= CUSTO_DESDE).map(([data, gasto]) => ({ data, gasto: Math.round(gasto * 100) / 100 }));
+    const r = await fetch(APPS, { method: "POST", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "importarMeta", segredo: process.env.IMPORT_SECRET, desde, linhas, diario }), redirect: "follow" });
     const j = JSON.parse(await r.text());
     if (!j.ok) return json({ ok: false, error: j.error || "Apps Script recusou" }, 502);
-    return json({ ok: true, desde, ate, linhas: linhas.length, gravadas: j.gravadas, tiposDeAcao: tipos });
+    return json({ ok: true, desde, ate, linhas: linhas.length, gravadas: j.gravadas, custosNovos: j.custosNovos, custosAtualizados: j.custosAtualizados, tiposDeAcao: tipos });
   } catch (e) { return json({ ok: false, error: "Falha: " + e.message }, 500); }
 };
 export const config = { path: "/meta-extrair" };
