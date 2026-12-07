@@ -361,10 +361,10 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
       <select id="crTipo"><option value="recarga">Recarga (créditos comprados)</option><option value="saldo_agora">Saldo de agora (o que está no painel master)</option><option value="saldo_inicio">Saldo no início do dia (antes dos disparos)</option></select></div>
     <div class="row2">
       <div class="field"><label for="crData">Data</label><input id="crData" type="date" required></div>
-      <div class="field"><label for="crQt">Créditos</label><input id="crQt" type="number" min="0" inputmode="numeric" required></div>
+      <div class="field"><label for="crQt">Créditos</label><input id="crQt" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 2.082" required></div>
     </div>
     <div class="row2">
-      <div class="field"><label for="crMot">Desses, da Motiva</label><input id="crMot" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+      <div class="field"><label for="crMot">Desses, da Motiva</label><input id="crMot" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 500"></div>
       <div class="field"><label>Darb Oficial</label><div id="crDarb" style="padding:10px 0;font-weight:600">—</div></div>
     </div>
     <div class="field"><label for="crObs">Observação (opcional)</label><input id="crObs" placeholder="Ex.: painel Hplus"></div>
@@ -927,13 +927,14 @@ $("crBox").addEventListener("click",async e=>{
 $("formCr").addEventListener("submit",async e=>{
   e.preventDefault();$("crSave").disabled=true;
   try{
-    await api("save",{aba:"Suporte",item:{id:crEditId||("cr-"+Date.now().toString(36)),tipo:"recarga",data:$("crData").value,responsavel:"",total:+$("crQt").value||0,hora:"div",fila:Math.min(+$("crMot").value||0,+$("crQt").value||0),status:$("crTipo").value==="recarga"?"recarga":"saldo",dados:$("crTipo").value==="saldo_agora"?"agora":"",obs:$("crObs").value.trim(),criadoEm:(crEditId&&(supRecargas.find(x=>x.id===crEditId)||{}).criadoEm)||Date.now()}});
+    await api("save",{aba:"Suporte",item:{id:crEditId||("cr-"+Date.now().toString(36)),tipo:"recarga",data:$("crData").value,responsavel:"",total:crNum("crQt"),hora:"div",fila:Math.min(crNum("crMot"),crNum("crQt")),status:$("crTipo").value==="recarga"?"recarga":"saldo",dados:$("crTipo").value==="saldo_agora"?"agora":"",obs:$("crObs").value.trim(),criadoEm:(crEditId&&(supRecargas.find(x=>x.id===crEditId)||{}).criadoEm)||Date.now()}});
     $("ovCr").classList.remove("open");await loadSup();valRes=null;await loadVal(false);
   }catch(err){$("crErr").textContent="Não foi possível salvar: "+err.message}
   finally{$("crSave").disabled=false}
 });
 let crEditId=null;
-function crDarb(){const t=+$("crQt").value||0,m=Math.min(+$("crMot").value||0,t);$("crDarb").textContent=t?(t-m).toLocaleString("pt-BR"):"—"}
+const crNum=id=>+String($(id).value).replace(/\D/g,"")||0;
+function crDarb(){const t=crNum("crQt"),m=Math.min(crNum("crMot"),t);$("crDarb").textContent=t?(t-m).toLocaleString("pt-BR"):"—"}
 $("crQt").addEventListener("input",crDarb);$("crMot").addEventListener("input",crDarb);
 $("crCancel").onclick=()=>$("ovCr").classList.remove("open");
 $("ovCr").addEventListener("click",e=>{if(e.target===$("ovCr"))$("ovCr").classList.remove("open")});
