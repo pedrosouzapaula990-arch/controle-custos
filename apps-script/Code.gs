@@ -369,6 +369,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
   const erros = [], infoBases = [];
   const fimMes = new Date(Date.UTC(+hoje.slice(0, 4), +hoje.slice(5, 7), 0)).getUTCDate();
   const diaHoje = +hoje.slice(8, 10);
+  const ontem = new Date(Date.UTC(+hoje.slice(0, 4), +hoje.slice(5, 7) - 1, diaHoje - 1)).toISOString().slice(0, 10);
   const ativosIds = [], vencidosIds = [], idsB = {};
   const ativ = { agora: 0, porBase: {}, vendasMes: 0, naoRenovaram: 0, renovados: 0, venceRestoMes: 0, vendasHoje: 0 };
   const vend = {}, detAt = {}, serie = { vendasDia: {}, vendasMes: {}, renovMes: {}, porBase: {}, vendasVend: {} };
@@ -398,7 +399,10 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
       }
       // Ativos / conciliação (toda a base, sem duplicados)
       const dvA = parse(v("Data de Vencimento"));
-      const dB = detAt[b.nome] = detAt[b.nome] || { agora: 0, vendasMes: 0, naoRenovaram: 0, renovados: 0, venceRestoMes: 0 };
+      const dB = detAt[b.nome] = detAt[b.nome] || { agora: 0, vendasMes: 0, naoRenovaram: 0, renovados: 0, venceRestoMes: 0, renOntem: 0, naoOntem: 0 };
+      // "fechado até ontem" = como o ao vivo estava no fim de ontem: renovações até ontem × não renovados com vencimento antes de ontem
+      if (dr && dr < hoje && dr.slice(0, 7) === mesAtual) dB.renOntem++;
+      if (dvA && dvA < ontem && dvA.slice(0, 7) === mesAtual) dB.naoOntem++;
       if (dvA && dvA > hoje) { const o = prev.venc[b.nome][dvA] = prev.venc[b.nome][dvA] || { cred: 0, n: 0 }; o.cred += cred; o.n++; }
       if (dvA && dvA < hoje && dvA.slice(0, 7) === mesAtual) rnB[b.nome].nao++;
       if (dr && dr < hoje && dr.slice(0, 7) === mesAtual) rnB[b.nome].ren++;
@@ -479,6 +483,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
   const prevFim = Math.round(D.agora + (D.vendasMes / Math.max(1, diaHoje)) * diasRest - D.venceRestoMes * (1 - taxaRen));
   const ativos = { base: "Base Darb Oficial", agora: D.agora, total: ativ.agora, porBase: ativ.porBase, inicioMes: inicio, vendasMes: D.vendasMes, naoRenovaram: D.naoRenovaram, esperado: esperado,
     diferenca: esperado == null ? null : D.agora - esperado, renovados: D.renovados, taxaRenovacao: Math.round(taxaRen * 1000) / 10,
+    taxaRenovacaoOntem: (D.renOntem + D.naoOntem) ? Math.round(D.renOntem / (D.renOntem + D.naoOntem) * 1000) / 10 : null,
     venceRestoMes: D.venceRestoMes, diasRestantes: diasRest, previstoFimMes: prevFim, diaDoMes: diaHoje };
   return { mes: mesAtual, hoje: hoje, desde: desde || "", bases: infoBases, consumo: consumo, consumoDesde: consumoDesde, consumoDesdeBase: consumoDesdeBase, previsao: prev, erros: erros,
     ativos: ativos, vendedores: vend, serie: serie, _ids: { a: ativosIds, v: vencidosIds, n: ativ.porBase, b: idsB } };

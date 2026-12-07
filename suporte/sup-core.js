@@ -427,7 +427,7 @@ const SupCore = (() => {
       return `<div class="kpis">${k("Custos do mês", brl(totCustos), n(custos.length) + " lançamento(s)")}${k("Vendas do mês", n(vendas), n(ren) + " renovações")}
         ${k("Clientes ativos", n(at.agora), at.esperado != null ? "esperado " + n(at.esperado) : "Base Darb Oficial", at.diferenca != null && Math.abs(at.diferenca) > 20 ? "up" : "")}${k("Consumo de crédito", n(co.total), "saldo " + (saldo == null ? "—" : n(saldo)) + " · " + prevCred(saldo, co, res))}
         ${k("Anúncios", brl(totTraf), cpv ? brl(cpv) + " por venda" : "sem vendas no mês")}${k("Erros pendentes", n(kp.erros), n(kp.alertas) + " alertas")}
-        ${k("Previsão ativos (fim do mês)", n(at.previstoFimMes), "estimativa")}${k("Renovação no mês", (at.taxaRenovacao != null ? at.taxaRenovacao : "—") + "%", "Base Darb Oficial")}</div>
+        ${k("Previsão ativos (fim do mês)", n(at.previstoFimMes), "estimativa")}${k("Renovação no mês · ao vivo", (at.taxaRenovacao != null ? at.taxaRenovacao : "—") + "%", "Fechado ontem: <b>" + (at.taxaRenovacaoOntem != null ? at.taxaRenovacaoOntem + "%" : "—") + "</b> · Base Darb Oficial")}</div>
         <div class="card"><h2>Atenção</h2>${av.length ? av.map(x => `<div class="hint" style="margin:5px 0">⚠️ ${x}</div>`).join("") : '<div class="hint">Nada fora do normal agora. ✔</div>'}</div>
         <div class="hint" style="margin-top:8px">Bases de ${esc(res.basesAlteradas || "—")} · cálculo de ${esc(res.calculadoEm || "—")}.</div>`;
     }
