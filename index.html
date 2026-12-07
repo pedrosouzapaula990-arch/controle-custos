@@ -292,7 +292,7 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
     <div class="subtabs">
       <button data-ssub="hora" class="on">Hora a hora</button>
       <button data-ssub="valid">Validação</button>
-      <button data-ssub="cred">Crédito e ativos</button>
+      <button data-ssub="cred">Crédito</button>
     </div>
     <div id="sSubCheck">
       <div class="hint" style="margin-bottom:10px">O suporte marca as tarefas no site dele. <button type="button" class="linkbtn" data-lista="tarefas">Editar tarefas</button></div>
@@ -454,7 +454,7 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
   </form>
 </div>
 
-<script src="suporte/sup-core.js?v=1796657538"></script>
+<script src="suporte/sup-core.js?v=1796657716"></script>
 <script>
 // ====== CONFIGURAÇÃO: cole aqui a URL do Web App do Apps Script ======
 const API_URL = "https://script.google.com/macros/s/AKfycby4poOb53Ar1FQ9IGSeeMScNtIkbFwJjhDqIWfgPqjZz-8alFa7NNWt9Exg9jnK-AGtCQ/exec";
@@ -810,7 +810,7 @@ function renderSup(){
   $("sSubCheck").hidden=supSub!=="check";$("sSubHora").hidden=supSub!=="hora";$("sSubValid").hidden=supSub!=="valid";$("sSubCred").hidden=supSub!=="cred";
   if(pagina==="dash")renderDash();
   if(supSub==="valid")renderValid();
-  if(supSub==="cred")$("crBox").innerHTML=SupCore.htmlCredito(valRes,supRecargas,true);
+  if(supSub==="cred")$("crBox").innerHTML=SupCore.htmlCredito(valRes,supRecargas,true,true);
   document.querySelectorAll("[data-ssub]").forEach(b=>b.classList.toggle("on",b.dataset.ssub===supSub));
   $("ckTurnos").innerHTML=SupCore.htmlChecklist(supCfg,supChecks,supDia,false,supItems);
   SupCore.renderHora($,supCfg,supItems,supDia,{confirm:supConfirm,acoes:true,checks:supChecks});

@@ -188,7 +188,7 @@ button.ckbtn{cursor:pointer}
   <div class="subtabs">
     <button data-sub="check" class="on">Checklist do dia</button>
     <button data-sub="valid">Validação</button>
-    <button data-sub="cred">Crédito e ativos</button>
+    <button data-sub="cred">Crédito</button>
     <button data-sub="escala">Escala</button>
   </div>
 
@@ -365,7 +365,7 @@ async function api(action,payload){
 }
 </script>
 <script src="esc-core.js?v=1795995148"></script>
-<script src="sup-core.js?v=1796657538"></script>
+<script src="sup-core.js?v=1796657716"></script>
 <script>
 // ============ estado ============
 let supItems=[],checks=[],marks=[],recargas=[],valRes=null,valCarregando=false,supCfg=null,supEditId=null,supConfirm=null,sub="check";
@@ -424,7 +424,7 @@ function render(){
   $("sDate").value=supDia;
   $("subValid").hidden=sub!=="valid";$("subCred").hidden=sub!=="cred";$("subEscala").hidden=sub!=="escala";document.body.classList.toggle("esc-on",sub==="escala");if(sub==="escala")renderEscala();
   if(sub==="valid")renderValid();
-  if(sub==="cred")$("crBox").innerHTML=SupCore.htmlCredito(valRes,recargas,false);
+  if(sub==="cred")$("crBox").innerHTML=SupCore.htmlCredito(valRes,recargas,false,true);
   $("subCheck").hidden=sub!=="check";
   document.querySelectorAll("[data-sub]").forEach(b=>b.classList.toggle("on",b.dataset.sub===sub));
   if(sub==="check")$("ckTurnos").innerHTML=SupCore.htmlChecklist(supCfg,checks,supDia,true);
