@@ -484,6 +484,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
   const ativos = { base: "Base Darb Oficial", agora: D.agora, total: ativ.agora, porBase: ativ.porBase, inicioMes: inicio, vendasMes: D.vendasMes, naoRenovaram: D.naoRenovaram, esperado: esperado,
     diferenca: esperado == null ? null : D.agora - esperado, renovados: D.renovados, taxaRenovacao: Math.round(taxaRen * 1000) / 10,
     taxaRenovacaoOntem: (D.renOntem + D.naoOntem) ? Math.round(D.renOntem / (D.renOntem + D.naoOntem) * 1000) / 10 : null,
+    renovadosOntem: D.renOntem || 0, naoRenovaramOntem: D.naoOntem || 0,
     venceRestoMes: D.venceRestoMes, diasRestantes: diasRest, previstoFimMes: prevFim, diaDoMes: diaHoje };
   return { mes: mesAtual, hoje: hoje, desde: desde || "", bases: infoBases, consumo: consumo, consumoDesde: consumoDesde, consumoDesdeBase: consumoDesdeBase, previsao: prev, erros: erros,
     ativos: ativos, vendedores: vend, serie: serie, _ids: { a: ativosIds, v: vencidosIds, n: ativ.porBase, b: idsB } };
