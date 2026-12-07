@@ -362,6 +362,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
   const dias = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000);
   const br = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
 
+  const prev = { taxa: {}, venc: {}, vendasDia: {} }, rnB = {};
   const consumo = { total: 0, vendas: 0, renovacoes: 0, linhasVendas: 0, linhasRenovacoes: 0, porBase: {}, porServidor: {}, porDia: {}, porDiaBase: {} };
   let consumoDesde = desde ? 0 : null;
   const consumoDesdeBase = {};
@@ -378,6 +379,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
     if (!b.n || faltando.length) return;
     consumo.porBase[b.nome] = 0;
     consumo.detalheBase = consumo.detalheBase || {};
+    rnB[b.nome] = { ren: 0, nao: 0 }; prev.venc[b.nome] = {};
     const det = consumo.detalheBase[b.nome] = { vendas: 0, renovacoes: 0, clientesVendas: 0, clientesRenovacoes: 0, ativosN: 0, pesoAtivos: 0, telasAtivos: 0, mesesAtivos: 0 };
     for (let r = 0; r < b.n; r++) {
       const v = c => String((b.cols[c] || [])[r] || "").trim();
@@ -397,6 +399,10 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
       // Ativos / conciliação (toda a base, sem duplicados)
       const dvA = parse(v("Data de Vencimento"));
       const dB = detAt[b.nome] = detAt[b.nome] || { agora: 0, vendasMes: 0, naoRenovaram: 0, renovados: 0, venceRestoMes: 0 };
+      if (dvA && dvA > hoje) { const o = prev.venc[b.nome][dvA] = prev.venc[b.nome][dvA] || { cred: 0, n: 0 }; o.cred += cred; o.n++; }
+      if (dvA && dvA < hoje && dvA.slice(0, 7) === mesAtual) rnB[b.nome].nao++;
+      if (dr && dr < hoje && dr.slice(0, 7) === mesAtual) rnB[b.nome].ren++;
+      if (inCad && dc) { const o = prev.vendasDia[dc] = prev.vendasDia[dc] || {}; o[b.nome] = (o[b.nome] || 0) + cred; }
       if (dvA) {
         const idA = v("ID");
         const ib = idsB[b.nome] = idsB[b.nome] || { a: [], v: [] };
@@ -463,6 +469,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
   // qualidade por vendedor: vendas do mês com algum erro/alerta de dados
   erros.forEach(e => { const k = e.vendedor || "(sem vendedor)"; if (vend[k] && /Venda/.test(e.origem) && e.nivel === "erro") vend[k].ids[e.base + e.id] = 1; });
   Object.keys(vend).forEach(k => { vend[k].comErro = Object.keys(vend[k].ids).length; delete vend[k].ids; });
+  Object.keys(rnB).forEach(k => { const t = rnB[k].ren + rnB[k].nao; prev.taxa[k] = t ? Math.round(rnB[k].ren / t * 1000) / 10 : 100; prev.taxa[k + "|n"] = t; });
   // Conciliação e previsão: só da Base Darb Oficial (o início do mês informado é dela)
   const D = detAt["Base Darb Oficial"] || { agora: 0, vendasMes: 0, naoRenovaram: 0, renovados: 0, venceRestoMes: 0 };
   const inicio = inicioAuto != null ? inicioAuto : (BASE_INICIO_MES[mesAtual] || null);
@@ -473,7 +480,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
   const ativos = { base: "Base Darb Oficial", agora: D.agora, total: ativ.agora, porBase: ativ.porBase, inicioMes: inicio, vendasMes: D.vendasMes, naoRenovaram: D.naoRenovaram, esperado: esperado,
     diferenca: esperado == null ? null : D.agora - esperado, renovados: D.renovados, taxaRenovacao: Math.round(taxaRen * 1000) / 10,
     venceRestoMes: D.venceRestoMes, diasRestantes: diasRest, previstoFimMes: prevFim, diaDoMes: diaHoje };
-  return { mes: mesAtual, hoje: hoje, desde: desde || "", bases: infoBases, consumo: consumo, consumoDesde: consumoDesde, consumoDesdeBase: consumoDesdeBase, erros: erros,
+  return { mes: mesAtual, hoje: hoje, desde: desde || "", bases: infoBases, consumo: consumo, consumoDesde: consumoDesde, consumoDesdeBase: consumoDesdeBase, previsao: prev, erros: erros,
     ativos: ativos, vendedores: vend, serie: serie, _ids: { a: ativosIds, v: vencidosIds, n: ativ.porBase, b: idsB } };
 }
 

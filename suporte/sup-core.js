@@ -365,20 +365,35 @@ const SupCore = (() => {
     const dias = Object.keys(c.porDia || {}).sort((a, b) => b.localeCompare(a));
     const cel = (d, b) => pdb ? n((pdb[d] || {})[b] || 0) : "—";
     html += `<div class="card"><h2>Consumo por dia (${esc(mesNome)})</h2>${dias.length ? `<div style="max-height:40vh;overflow-y:auto"><table class="dtab"><tr><td class="hint">Dia</td><td class="hint num">Darb Oficial</td><td class="hint num">Motiva</td><td class="hint num">Total</td></tr>${dias.map(d => `<tr><td>${esc(d.split("-").reverse().join("/"))}${d === res.hoje ? ' <span class="hint">(hoje, parcial)</span>' : ""}</td><td class="num">${cel(d, BASE_DARB)}</td><td class="num">${cel(d, BASE_MOT)}</td><td class="num"><b>${n(c.porDia[d])}</b></td></tr>`).join("")}</table></div>` : '<div class="empty">Sem consumo registrado no mês.</div>'}<div class="hint" style="margin-top:6px">Vendas pela data de cadastro e renovações pela data de renovação, cada uma vale telas × meses do plano.</div></div>`;
-    // Previsão por operação: média dos últimos 7 dias fechados de cada base, projetada para os próximos dias
+    // Previsão por operação: clientes que vencem em cada dia (telas × meses) × taxa de renovação fechada (até ontem) + média de vendas
     {
-      const med = b => { if (!pdb) return null; const v = []; for (let k = 1; k <= 7; k++) { const d = new Date(Date.parse(res.hoje + "T12:00:00Z") - k * 86400000).toISOString().slice(0, 10); if (d.slice(0, 7) === res.mes) v.push((pdb[d] || {})[b] || 0); }
-        if (v.length >= 3) return v.reduce((a, x) => a + x, 0) / v.length; return ((c.porBase || {})[b] || 0) / Math.max(1, +res.hoje.slice(8, 10)); };
-      const mD = med(BASE_DARB), mM = med(BASE_MOT), mT = mD == null ? mediaDia(c, res) : mD + mM, sp = saldoPorOperacao(recargas, res);
-      const f = (x, k) => x == null ? "—" : n(Math.round(x * (k || 1)));
-      const linhas = []; for (let k = 1; k <= 7; k++) { const d = new Date(Date.parse(res.hoje + "T12:00:00Z") + k * 86400000), iso = d.toISOString().slice(0, 10), wd = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][d.getUTCDay()];
-        linhas.push(`<tr><td>${dd(iso)} <span class="hint">${wd}</span></td><td class="num">${f(mD)}</td><td class="num">${f(mM)}</td><td class="num"><b>${f(mT)}</b></td></tr>`); }
-      const dur = (saldoOp, m) => { if (saldoOp == null || m == null) return "—"; if (m <= 0) return "sem consumo"; if (saldoOp <= 0) return "já zerou"; const dias2 = Math.floor(saldoOp / m); return dias2 + " dia(s) · até " + dd(new Date(Date.parse(res.hoje + "T12:00:00Z") + dias2 * 86400000).toISOString().slice(0, 10)); };
-      html += `<div class="card"><h2>Previsão de consumo por operação</h2><table class="dtab"><tr><td class="hint">Dia</td><td class="hint num">Darb Oficial</td><td class="hint num">Motiva</td><td class="hint num">Total</td></tr>${linhas.join("")}
-        <tr><td><b>7 dias</b></td><td class="num"><b>${f(mD, 7)}</b></td><td class="num"><b>${f(mM, 7)}</b></td><td class="num"><b>${f(mT, 7)}</b></td></tr>
-        <tr><td class="hint">Saldo estimado</td><td class="num">${sp ? n(sp.darb) : "—"}</td><td class="num">${sp ? n(sp.motiva) : "—"}</td><td class="num">${saldo == null ? "—" : n(saldo)}</td></tr>
-        <tr><td class="hint">Dura até zerar</td><td class="num">${dur(sp && sp.darb, mD)}</td><td class="num">${dur(sp && sp.motiva, mM)}</td><td class="num">${saldo == null ? "—" : dur(saldo, mT)}</td></tr></table>
-        <div class="hint" style="margin-top:6px">Previsão = média diária dos últimos 7 dias fechados${pdb ? " de cada operação (Darb " + n(Math.round(mD)) + "/dia · Motiva " + n(Math.round(mM)) + "/dia)" : " (total). A divisão por operação aparece depois de clicar em Recalcular com o Apps Script atualizado"}.${sp ? "" : " Para ver saldo e duração por operação, informe o saldo de agora dividindo Darb e Motiva."}</div></div>`;
+      const pv = res.previsao || null, day = k => new Date(Date.parse(res.hoje + "T12:00:00Z") + k * 86400000), isoD = k => day(k).toISOString().slice(0, 10);
+      const mediaVendas = b => { if (!pv) return 0; const v = []; for (let k = 1; k <= 7; k++) { const d = isoD(-k); if (d.slice(0, 7) === res.mes) v.push(((pv.vendasDia || {})[d] || {})[b] || 0); }
+        return v.length >= 3 ? v.reduce((a, x) => a + x, 0) / v.length : (v.length ? v.reduce((a, x) => a + x, 0) / v.length : 0); };
+      const vM = { D: mediaVendas(BASE_DARB), M: mediaVendas(BASE_MOT) };
+      const taxa = b => pv && pv.taxa && pv.taxa[b] != null ? pv.taxa[b] / 100 : 1;
+      const fc = (b, k, m) => { const o = (((pv || {}).venc || {})[b] || {})[isoD(k)] || { cred: 0, n: 0 }; return { ren: o.cred * taxa(b), n: o.n, tot: o.cred * taxa(b) + m }; };
+      const mTotalAntigo = mediaDia(c, res), sp = saldoPorOperacao(recargas, res);
+      const n0 = x => n(Math.round(x));
+      let corpo = "";
+      if (pv) {
+        const linhas = []; for (let k = 1; k <= 7; k++) { const a = fc(BASE_DARB, k, vM.D), m = fc(BASE_MOT, k, vM.M), wd = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][day(k).getUTCDay()];
+          linhas.push(`<tr><td>${dd(isoD(k))} <span class="hint">${wd}</span></td><td class="num hint">${n(a.n + m.n)}</td><td class="num">${n0(a.tot)}</td><td class="num">${n0(m.tot)}</td><td class="num"><b>${n0(a.tot + m.tot)}</b></td></tr>`); }
+        const soma = b => { let t = 0, nn = 0; for (let k = 1; k <= 7; k++) { const o = fc(b, k, b === BASE_DARB ? vM.D : vM.M); t += o.tot; nn += o.n; } return { t, nn }; };
+        const sD = soma(BASE_DARB), sM = soma(BASE_MOT);
+        // até quando dura: soma o consumo previsto dia a dia (até 60 dias) até passar do saldo
+        const dura = (saldoOp, b, m) => { if (saldoOp == null) return "—"; if (saldoOp <= 0) return "já zerou"; let acc = 0; for (let k = 1; k <= 60; k++) { acc += fc(b, k, m).tot; if (acc > saldoOp) return (k - 1) + " dia(s) · até " + dd(isoD(k - 1)); } return "mais de 60 dias"; };
+        const duraT = saldo == null ? "—" : (() => { let acc = 0; for (let k = 1; k <= 60; k++) { acc += fc(BASE_DARB, k, vM.D).tot + fc(BASE_MOT, k, vM.M).tot; if (acc > saldo) return (k - 1) + " dia(s) · até " + dd(isoD(k - 1)); } return "mais de 60 dias"; })();
+        corpo = `<table class="dtab"><tr><td class="hint">Dia</td><td class="hint num">Vencem (clientes)</td><td class="hint num">Darb Oficial</td><td class="hint num">Motiva</td><td class="hint num">Total</td></tr>${linhas.join("")}
+          <tr><td><b>7 dias</b></td><td class="num hint">${n(sD.nn + sM.nn)}</td><td class="num"><b>${n0(sD.t)}</b></td><td class="num"><b>${n0(sM.t)}</b></td><td class="num"><b>${n0(sD.t + sM.t)}</b></td></tr>
+          <tr><td class="hint">Saldo estimado</td><td></td><td class="num">${sp ? n(sp.darb) : "—"}</td><td class="num">${sp ? n(sp.motiva) : "—"}</td><td class="num">${saldo == null ? "—" : n(saldo)}</td></tr>
+          <tr><td class="hint">Dura até zerar</td><td></td><td class="num">${sp ? dura(sp.darb, BASE_DARB, vM.D) : "—"}</td><td class="num">${sp ? dura(sp.motiva, BASE_MOT, vM.M) : "—"}</td><td class="num">${duraT}</td></tr></table>
+          <div class="hint" style="margin-top:6px">Cálculo: clientes que vencem no dia (telas × meses do plano) × taxa de renovação fechada até ontem (Darb ${(taxa(BASE_DARB) * 100).toFixed(1).replace(".", ",")}% · Motiva ${(taxa(BASE_MOT) * 100).toFixed(1).replace(".", ",")}%) + média diária de vendas (Darb ${n0(vM.D)} · Motiva ${n0(vM.M)} créditos).${sp ? "" : " Para ver saldo e duração por operação, informe o saldo de agora dividindo Darb e Motiva."}</div>`;
+      } else {
+        const linhas = []; for (let k = 1; k <= 7; k++) linhas.push(`<tr><td>${dd(isoD(k))}</td><td class="num">—</td><td class="num">—</td><td class="num"><b>${n0(mTotalAntigo)}</b></td></tr>`);
+        corpo = `<table class="dtab"><tr><td class="hint">Dia</td><td class="hint num">Darb Oficial</td><td class="hint num">Motiva</td><td class="hint num">Total</td></tr>${linhas.join("")}</table><div class="hint" style="margin-top:6px">Previsão provisória (média dos últimos dias). A previsão por vencimentos aparece depois que o cálculo novo chegar: clique em Recalcular.</div>`;
+      }
+      html += `<div class="card"><h2>Previsão de consumo por operação</h2>${corpo}</div>`;
     }
     const lst = [...(recargas || [])].sort((a, b) => (b.data + (b.criadoEm || 0)).localeCompare(a.data + (a.criadoEm || 0)));
     html += `<div class="card"><div class="toolbar"><h2 style="margin:0">Recargas e saldo informado</h2>${owner ? '<button class="primary" id="crAdd">+ Registrar</button>' : ""}</div>
