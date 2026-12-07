@@ -454,7 +454,7 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
   </form>
 </div>
 
-<script src="suporte/sup-core.js?v=1796657997"></script>
+<script src="suporte/sup-core.js?v=1796658113"></script>
 <script>
 // ====== CONFIGURAÇÃO: cole aqui a URL do Web App do Apps Script ======
 const API_URL = "https://script.google.com/macros/s/AKfycby4poOb53Ar1FQ9IGSeeMScNtIkbFwJjhDqIWfgPqjZz-8alFa7NNWt9Exg9jnK-AGtCQ/exec";
@@ -778,6 +778,8 @@ function atrasado(nome,st){
 }
 const ST={aguardando:{t:"Aguardando",e:"⏳"},andamento:{t:"Em andamento",e:"🔄"},concluido:{t:"Concluído",e:"✅"},problema:{t:"Com problema",e:"⚠️"}};
 let supMarks=[],supRecargas=[],valRes=null,valCarregando=false,supChecks=[],supSub="hora",supItems=[],supCfg=null,supPronto=false,supEditId=null,supConfirm=null,pagina="custos";
+let valFresh=false;try{var _vc=localStorage.getItem("valcache_dono");if(_vc){var _vo=JSON.parse(_vc);if(_vo&&_vo.consumo)valRes=_vo}}catch(e){}
+
 let supDia=hoje();
 function supCfgAtual(){return {...(supCfg||{}),disparos:[...supDisparos()],resp:[...supResp()],tarefas:[...SupCore.tarefas(supCfg)]}}
 function supDisparos(){const l=[...(supCfg?.disparos||SUP_DEF.disparos)];return l.sort((a,b)=>(horaDisparo(a)??9999)-(horaDisparo(b)??9999))}
@@ -879,7 +881,7 @@ $("ovSup").addEventListener("click",e=>{if(e.target===$("ovSup"))fecharSup()});
 $("supAdd").onclick=()=>abrirSup();$("supFab").onclick=()=>abrirSup();
 $("sDate").onchange=()=>{if($("sDate").value){supDia=$("sDate").value;supConfirm=null;renderSup()}};
 function mudaDia(n){const [y,m,d]=supDia.split("-").map(Number);const x=new Date(y,m-1,d+n);supDia=ym(x)+"-"+String(x.getDate()).padStart(2,"0");supConfirm=null;renderSup()}
-document.querySelectorAll("[data-ssub]").forEach(b=>b.onclick=()=>{supSub=b.dataset.ssub;renderSup();if((supSub==="valid"||supSub==="cred")&&!valRes)loadVal(false)});
+document.querySelectorAll("[data-ssub]").forEach(b=>b.onclick=()=>{supSub=b.dataset.ssub;renderSup();if((supSub==="valid"||supSub==="cred")&&!valFresh)loadVal(false)});
 // ---- validação / crédito (visão do dono) ----
 async function loadVal(forcar,tent){
   tent=tent||0;
@@ -888,7 +890,7 @@ async function loadVal(forcar,tent){
   valCarregando=true;$("vAtual").disabled=true;$("vAtual").textContent="Calculando…";
   let retry=false;
   try{const r=await api("validar",{aba:"Suporte",desde:SupCore.infoSaldo(supRecargas).desde||"",forcar:!!forcar&&tent===0});
-    if(!r.consumo)throw new Error("Atualize o Apps Script com o código novo (Code.gs).");valRes=r;if(r.basesUrl)$("vLink").href=r.basesUrl;showSupBanner("");if(r.desatualizado)setTimeout(()=>{if(valRes&&valRes.desatualizado)loadVal(false)},60000)}
+    if(!r.consumo)throw new Error("Atualize o Apps Script com o código novo (Code.gs).");valRes=r;valFresh=true;try{localStorage.setItem("valcache_dono",JSON.stringify(r))}catch(e){}if(r.basesUrl)$("vLink").href=r.basesUrl;showSupBanner("");if(r.desatualizado)setTimeout(()=>{if(valRes&&valRes.desatualizado)loadVal(false)},60000)}
   catch(e){
     if(tent<4&&!/Atualize/.test(e.message)){retry=true;showSupBanner("Lendo as bases (são muitas linhas, pode levar até 1 minuto)…")}
     else showSupBanner("Erro ao calcular a validação: "+e.message)}
@@ -921,14 +923,14 @@ $("crBox").addEventListener("click",async e=>{
     $("crObs").value=r.obs||"";$("crErr").textContent="";$("crTitulo").textContent="Editar registro";$("ovCr").classList.add("open");return}
   if(b.dataset.crdel){
     if(b.dataset.conf!=="1"){b.dataset.conf="1";b.textContent="Excluir?";return}
-    b.disabled=true;try{await api("delete",{aba:"Suporte",id:b.dataset.crdel});await loadSup();valRes=null;await loadVal(false)}catch(err){showSupBanner(err.message)}
+    b.disabled=true;try{await api("delete",{aba:"Suporte",id:b.dataset.crdel});await loadSup();valRes=null;valFresh=false;await loadVal(false)}catch(err){showSupBanner(err.message)}
   }
 });
 $("formCr").addEventListener("submit",async e=>{
   e.preventDefault();$("crSave").disabled=true;
   try{
     await api("save",{aba:"Suporte",item:{id:crEditId||("cr-"+Date.now().toString(36)),tipo:"recarga",data:$("crData").value,responsavel:"",total:crNum("crQt"),hora:"div",fila:Math.min(crNum("crMot"),crNum("crQt")),status:$("crTipo").value==="recarga"?"recarga":"saldo",dados:$("crTipo").value==="saldo_agora"?"agora":"",obs:$("crObs").value.trim(),criadoEm:(crEditId&&(supRecargas.find(x=>x.id===crEditId)||{}).criadoEm)||Date.now()}});
-    $("ovCr").classList.remove("open");await loadSup();valRes=null;await loadVal(false);
+    $("ovCr").classList.remove("open");await loadSup();valRes=null;valFresh=false;await loadVal(false);
   }catch(err){$("crErr").textContent="Não foi possível salvar: "+err.message}
   finally{$("crSave").disabled=false}
 });
@@ -1024,8 +1026,8 @@ function rota(){
   pagina=location.hash==="#suporte"?"suporte":location.hash==="#calculadora"?"calc":location.hash==="#dashboard"?"dash":"custos";
   $("pgCustos").hidden=pagina!=="custos";$("pgSuporte").hidden=pagina!=="suporte";$("pgCalc").hidden=pagina!=="calc";$("pgDash").hidden=pagina!=="dash";
   $("tabDash").classList.toggle("on",pagina==="dash");document.body.classList.toggle("pg-dash",pagina==="dash");
-  if(pagina==="dash"){renderDash();load();loadSup().then(()=>{if(!valRes)loadVal(false)})}
-  if(pagina==="calc"&&calcSub==="meta"){renderCalcSub();if(!valRes)loadSup().then(()=>loadVal(false))}
+  if(pagina==="dash"){renderDash();load();loadSup().then(()=>{if(!valFresh)loadVal(false)})}
+  if(pagina==="calc"&&calcSub==="meta"){renderCalcSub();if(!valFresh)loadSup().then(()=>loadVal(false))}
   $("tabCustos").classList.toggle("on",pagina==="custos");$("tabSuporte").classList.toggle("on",pagina==="suporte");$("tabCalc").classList.toggle("on",pagina==="calc");
   document.body.classList.toggle("pg-suporte",pagina==="suporte");document.body.classList.toggle("pg-calc",pagina==="calc");
   if(pagina==="suporte"){renderSup();loadSup()}

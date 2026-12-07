@@ -365,10 +365,12 @@ async function api(action,payload){
 }
 </script>
 <script src="esc-core.js?v=1795995148"></script>
-<script src="sup-core.js?v=1796657997"></script>
+<script src="sup-core.js?v=1796658113"></script>
 <script>
 // ============ estado ============
 let supItems=[],checks=[],marks=[],recargas=[],valRes=null,valCarregando=false,supCfg=null,supEditId=null,supConfirm=null,sub="check";
+let valFresh=false;try{var _vc=localStorage.getItem("valcache_sup");if(_vc){var _vo=JSON.parse(_vc);if(_vo&&_vo.consumo)valRes=_vo}}catch(e){}
+
 let supDia=hoje();
 function showSupBanner(t){$("supBanner").textContent=t;$("supBanner").style.display=t?"block":"none"}
 
@@ -402,7 +404,7 @@ async function loadVal(forcar,tent){
   valCarregando=true;$("vAtual").disabled=true;$("vAtual").textContent="Calculando…";
   let retry=false;
   try{const r=await api("validar",{desde:SupCore.infoSaldo(recargas).desde||"",forcar:!!forcar&&tent===0});
-    if(!r.consumo)throw new Error("Resposta incompleta do servidor.");valRes=r;if(r.basesUrl)$("vLink").href=r.basesUrl;showSupBanner("");if(r.desatualizado)setTimeout(()=>{if(valRes&&valRes.desatualizado)loadVal(false)},60000)}
+    if(!r.consumo)throw new Error("Resposta incompleta do servidor.");valRes=r;valFresh=true;try{localStorage.setItem("valcache_sup",JSON.stringify(r))}catch(e){}if(r.basesUrl)$("vLink").href=r.basesUrl;showSupBanner("");if(r.desatualizado)setTimeout(()=>{if(valRes&&valRes.desatualizado)loadVal(false)},60000)}
   catch(e){
     if(tent<4){retry=true;showSupBanner("Lendo as bases (são muitas linhas, pode levar até 1 minuto)…")}
     else showSupBanner("Erro ao calcular a validação: "+e.message)}
@@ -699,7 +701,7 @@ $("formRep").onsubmit=e=>{e.preventDefault();if(!escRep.plano)return;const op=es
   const o=escDocMes(op,escRep.origemMes),d=escDocMes(op,escRep.destMes);EscCore.aplicaCopia(o,d,escRep.plano,subst);$("ovRep").classList.remove("open");const dm=escRep.destMes;escMes=dm;escTry(()=>escSalvarMes(op,dm))};
 
 // ============ navegação ============
-document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{sub=b.dataset.sub;location.hash=sub==="check"?"":sub;render();if((sub==="valid"||sub==="cred")&&!valRes)loadVal(false)});
+document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{sub=b.dataset.sub;location.hash=sub==="check"?"":sub;render();if((sub==="valid"||sub==="cred")&&!valFresh)loadVal(false)});
 if(["#valid","#cred","#escala"].includes(location.hash))sub=location.hash.slice(1);
 $("sDate").onchange=()=>{if($("sDate").value){supDia=$("sDate").value;supConfirm=null;render()}};
 function mudaDia(n){const [y,m,d]=supDia.split("-").map(Number);const x=new Date(y,m-1,d+n);supDia=ym(x)+"-"+String(x.getDate()).padStart(2,"0");supConfirm=null;render()}
