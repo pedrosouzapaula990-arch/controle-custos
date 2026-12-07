@@ -35,7 +35,7 @@ Functions do Netlify (`netlify/functions/`):
 Variáveis/segredos (só os nomes; valores ficam no Netlify/Apps Script):
 - Netlify: `KOMMO_SUBDOMINIO` (suportedarbplay), `KOMMO_TOKEN`, `META_TOKEN`, `IMPORT_SECRET`.
 - Apps Script (Propriedades do script): `KOMMO_SUBDOMINIO`, `KOMMO_TOKEN`, `BASES_ID`, `KOMMO_VENDA_GANHA`, `IMPORT_SECRET` (comparado por hash) e outras de controle (`KOMMO_PUXANDO`, `KOMMO_IMP_INICIO`, `GATILHOS_OK`).
-- Pendente: **trocar o token do Kommo** (foi exposto durante a construção) e remover logs de diagnóstico (DIAG).
+- Pendente: **trocar o token do Kommo** (foi exposto durante a construção). Logs DIAG já removidos.
 
 ## 3. Dados (planilha Google)
 - Aba **Custos**: colunas `id, data, descricao, categoria, valor, pagoPor, status, obs, criadoEm, mesRef, comprovante`. Linha especial `__config__` guarda as listas editáveis de categorias e "pago por". Comprovantes vão para a pasta do Drive "Comprovantes - Controle de Custos"; ao anexar, o status vira `pago`.
@@ -49,7 +49,7 @@ Variáveis/segredos (só os nomes; valores ficam no Netlify/Apps Script):
 ### Custos
 - Lançar de qualquer lugar; **sem senha de acesso** no site atual; atualizar só pelo site, não pela planilha.
 - Meta Ads vira custo **automaticamente**, todo dia, na aba Custos: id `meta-AAAA-MM-DD`, categoria "Anúncios (Meta Ads)", pago por "Meta Ads", status `pago`, valor = **gasto do dia da BM ÷ 0,88** (o Meta cobra 12% de imposto; a BM mostra R$ 880 quando ele coloca R$ 1.000). **Não** somar 12%; dividir por 0,88. Vale a partir de **01/12/2026**.
-- Atenção: existe lançamento manual "Anuncio META ADS" de 01/12 (R$ 2.000) que pode duplicar com o automático; o Pedro decide se apaga.
+- O lançamento manual "Anuncio META ADS" de 01/12 (R$ 2.000), que duplicava o automático, foi apagado em 07/12.
 
 ### Calculadora de faturamento
 Ele preenche só os clientes ativos. Padrões (todos editáveis): ticket médio ~R$ 29,69; suporte R$ 15 mil/mês; crédito R$ 4,20 com 12% a mais de créditos sobre ativos (campo "Créditos a mais", calculado na aba Crédito); imposto 12% do faturamento; anúncios R$ 1.000/dia × 30; disparos API oficial R$ 10 mil; vendas = anúncio ÷ 30; RV R$ 10 por venda. Ficam de fora: contabilidade, Mercado Pago, sala.
@@ -103,8 +103,7 @@ Ele preenche só os clientes ativos. Padrões (todos editáveis): ticket médio 
 - Commits: mensagem curta em português; juntar mudanças para poupar créditos do Netlify.
 
 ## 7. Pendências
-- Confirmar que os lançamentos automáticos do Meta aparecem em Custos e resolver o duplicado manual de 01/12.
-- Rotacionar o token do Kommo; remover logs DIAG.
+- Rotacionar o token do Kommo (logs DIAG já removidos em 07/12; lançamentos do Meta em Custos conferidos e duplicado manual de 01/12 apagado em 07/12).
 - Validar extração do Kommo com Usuário/Telefone e refazer o cruzamento da Authentic.
 - Responder se remove "Hora a hora" do site do dono.
 - Pacote separado "só Custos" (planilha própria + senha) foi entregue como zip e é independente deste repositório.
