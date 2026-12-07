@@ -367,7 +367,7 @@ const SupCore = (() => {
     html += `<div class="card"><div class="toolbar"><h2 style="margin:0">Recargas e saldo informado</h2>${owner ? '<button class="primary" id="crAdd">+ Registrar</button>' : ""}</div>
       ${lst.length ? lst.map(r => `<div class="rep" style="grid-template-columns:90px 1fr auto"><div class="h">${esc(r.data.split("-").reverse().join("/"))}</div>
         <div><span class="chip ${r.status === "saldo" ? "andamento" : "concluido"}">${r.status === "saldo" ? (r.dados === "agora" ? "Saldo do painel" : "Saldo no início do dia") : "Recarga"}</span> <b>${r.status === "saldo" ? "" : "+"}${n(r.total)}</b> créditos${r.hora === "div" ? ` <span class="hint">· Darb ${n((+r.total || 0) - (+r.fila || 0))} · Motiva ${n(+r.fila || 0)}</span>` : ""}${r.obs ? `<div class="meta">${esc(r.obs)}</div>` : ""}</div>
-        <div class="actions">${owner ? `<button data-crdel="${esc(r.id)}">✕</button>` : ""}</div></div>`).join("") : '<div class="empty">Nenhuma recarga registrada.</div>'}</div>`;
+        <div class="actions">${owner ? `<button data-cred="${esc(r.id)}">Editar</button> <button data-crdel="${esc(r.id)}">✕</button>` : ""}</div></div>`).join("") : '<div class="empty">Nenhuma recarga registrada.</div>'}</div>`;
     return html;
   }
 
