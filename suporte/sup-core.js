@@ -378,16 +378,16 @@ const SupCore = (() => {
       let corpo = "";
       if (pv) {
         const linhas = []; for (let k = 1; k <= 7; k++) { const a = fc(BASE_DARB, k, vM.D), m = fc(BASE_MOT, k, vM.M), wd = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][day(k).getUTCDay()];
-          linhas.push(`<tr><td>${dd(isoD(k))} <span class="hint">${wd}</span></td><td class="num hint">${n(a.n + m.n)}</td><td class="num">${n0(a.tot)}</td><td class="num">${n0(m.tot)}</td><td class="num"><b>${n0(a.tot + m.tot)}</b></td></tr>`); }
+          linhas.push(`<tr><td>${dd(isoD(k))} <span class="hint">${wd}</span></td><td class="num">${n0(a.tot)}</td><td class="num">${n0(m.tot)}</td><td class="num"><b>${n0(a.tot + m.tot)}</b></td></tr>`); }
         const soma = b => { let t = 0, nn = 0; for (let k = 1; k <= 7; k++) { const o = fc(b, k, b === BASE_DARB ? vM.D : vM.M); t += o.tot; nn += o.n; } return { t, nn }; };
         const sD = soma(BASE_DARB), sM = soma(BASE_MOT);
         // até quando dura: soma o consumo previsto dia a dia (até 60 dias) até passar do saldo
         const dura = (saldoOp, b, m) => { if (saldoOp == null) return "—"; if (saldoOp <= 0) return "já zerou"; let acc = 0; for (let k = 1; k <= 60; k++) { acc += fc(b, k, m).tot; if (acc > saldoOp) return (k - 1) + " dia(s) · até " + dd(isoD(k - 1)); } return "mais de 60 dias"; };
         const duraT = saldo == null ? "—" : (() => { let acc = 0; for (let k = 1; k <= 60; k++) { acc += fc(BASE_DARB, k, vM.D).tot + fc(BASE_MOT, k, vM.M).tot; if (acc > saldo) return (k - 1) + " dia(s) · até " + dd(isoD(k - 1)); } return "mais de 60 dias"; })();
-        corpo = `<table class="dtab"><tr><td class="hint">Dia</td><td class="hint num">Vencem (clientes)</td><td class="hint num">Darb Oficial</td><td class="hint num">Motiva</td><td class="hint num">Total</td></tr>${linhas.join("")}
-          <tr><td><b>7 dias</b></td><td class="num hint">${n(sD.nn + sM.nn)}</td><td class="num"><b>${n0(sD.t)}</b></td><td class="num"><b>${n0(sM.t)}</b></td><td class="num"><b>${n0(sD.t + sM.t)}</b></td></tr>
-          <tr><td class="hint">Saldo estimado</td><td></td><td class="num">${sp ? n(sp.darb) : "—"}</td><td class="num">${sp ? n(sp.motiva) : "—"}</td><td class="num">${saldo == null ? "—" : n(saldo)}</td></tr>
-          <tr><td class="hint">Dura até zerar</td><td></td><td class="num">${sp ? dura(sp.darb, BASE_DARB, vM.D) : "—"}</td><td class="num">${sp ? dura(sp.motiva, BASE_MOT, vM.M) : "—"}</td><td class="num">${duraT}</td></tr></table>
+        corpo = `<table class="dtab"><tr><td class="hint">Dia</td><td class="hint num">Darb Oficial</td><td class="hint num">Motiva</td><td class="hint num">Total</td></tr>${linhas.join("")}
+          <tr><td><b>7 dias</b></td><td class="num"><b>${n0(sD.t)}</b></td><td class="num"><b>${n0(sM.t)}</b></td><td class="num"><b>${n0(sD.t + sM.t)}</b></td></tr>
+          <tr><td class="hint">Saldo estimado</td><td class="num">${sp ? n(sp.darb) : "—"}</td><td class="num">${sp ? n(sp.motiva) : "—"}</td><td class="num">${saldo == null ? "—" : n(saldo)}</td></tr>
+          <tr><td class="hint">Dura até zerar</td><td class="num">${sp ? dura(sp.darb, BASE_DARB, vM.D) : "—"}</td><td class="num">${sp ? dura(sp.motiva, BASE_MOT, vM.M) : "—"}</td><td class="num">${duraT}</td></tr></table>
           <div class="hint" style="margin-top:6px">Cálculo: clientes que vencem no dia (telas × meses do plano) × taxa de renovação fechada até ontem (Darb ${(taxa(BASE_DARB) * 100).toFixed(1).replace(".", ",")}% · Motiva ${(taxa(BASE_MOT) * 100).toFixed(1).replace(".", ",")}%) + média diária de vendas (Darb ${n0(vM.D)} · Motiva ${n0(vM.M)} créditos).${sp ? "" : " Para ver saldo e duração por operação, informe o saldo de agora dividindo Darb e Motiva."}</div>`;
       } else {
         const linhas = []; for (let k = 1; k <= 7; k++) linhas.push(`<tr><td>${dd(isoD(k))}</td><td class="num">—</td><td class="num">—</td><td class="num"><b>${n0(mTotalAntigo)}</b></td></tr>`);
