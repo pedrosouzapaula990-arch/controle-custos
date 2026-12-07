@@ -362,7 +362,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
   const dias = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000);
   const br = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
 
-  const consumo = { total: 0, vendas: 0, renovacoes: 0, linhasVendas: 0, linhasRenovacoes: 0, porBase: {}, porServidor: {}, porDia: {} };
+  const consumo = { total: 0, vendas: 0, renovacoes: 0, linhasVendas: 0, linhasRenovacoes: 0, porBase: {}, porServidor: {}, porDia: {}, porDiaBase: {} };
   let consumoDesde = desde ? 0 : null;
   const consumoDesdeBase = {};
   const erros = [], infoBases = [];
@@ -436,6 +436,9 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
       consumo.porServidor[chaveServ] = (consumo.porServidor[chaveServ] || 0) + cred * vezes;
       if (inCad && dc) consumo.porDia[dc] = (consumo.porDia[dc] || 0) + cred;
       if (inRen && dr) consumo.porDia[dr] = (consumo.porDia[dr] || 0) + cred;
+      const pdb = (d) => { const o = consumo.porDiaBase[d] = consumo.porDiaBase[d] || {}; o[b.nome] = (o[b.nome] || 0) + cred; };
+      if (inCad && dc) pdb(dc);
+      if (inRen && dr) pdb(dr);
 
       const base = { base: b.nome, id: v("ID"), linha: r + 2, cliente: v("Contato principal"), vendedor: v("Vendedor"), etapa: v("Etapa do lead"),
         origem: inCad && inRen ? "Venda e renovação" : inCad ? "Venda" : "Renovação", data: br(inRen ? dr : dc) };
