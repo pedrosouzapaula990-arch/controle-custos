@@ -303,6 +303,18 @@ const SupCore = (() => {
     if (!inf.ultSaldo || !res || res.consumoDesde == null || res.desde !== inf.desde) return null;
     return (+inf.ultSaldo.total || 0) + inf.somaRecargas - res.consumoDesde;
   }
+  // Saldo por operação: o "saldo informado" e cada recarga guardam quanto é da Motiva (campo fila); o resto é da Darb Oficial.
+  const BASE_DARB = "Base Darb Oficial", BASE_MOT = "Base Motiva";
+  function saldoPorOperacao(recargas, res) {
+    const inf = infoSaldo(recargas), u = inf.ultSaldo;
+    if (!u || u.hora !== "div" || !res || !res.consumoDesdeBase || res.desde !== inf.desde) return null;
+    const l = [...(recargas || [])].sort((a, b) => (a.data + (a.criadoEm || 0)).localeCompare(b.data + (b.criadoEm || 0)));
+    const dep = l.filter(r => r.status === "recarga" && (r.data > u.data || (r.data === u.data && (+r.criadoEm || 0) > (+u.criadoEm || 0))));
+    const mot0 = +u.fila || 0, darb0 = (+u.total || 0) - mot0;
+    const motR = dep.reduce((a, r) => a + (+r.fila || 0), 0), darbR = dep.reduce((a, r) => a + (+r.total || 0) - (+r.fila || 0), 0);
+    const cb = res.consumoDesdeBase;
+    return { darb: darb0 + darbR - (cb[BASE_DARB] || 0), motiva: mot0 + motR - (cb[BASE_MOT] || 0) };
+  }
   // média diária: últimos 7 dias fechados (sem hoje); se não houver dados, a média do mês
   function mediaDia(c, res) {
     const pd = c.porDia || {}, vals = [];
@@ -334,6 +346,7 @@ const SupCore = (() => {
       ${k("Renovações", n(c.renovacoes), n(c.linhasRenovacoes) + " cliente(s)")}
       ${k("Previsão do crédito", prevCred(saldo, c, res), "dias até chegar em " + LIMITE)}
       ${k("Saldo estimado", saldo == null ? "—" : n(saldo), saldo == null ? (owner ? "Informe o saldo atual abaixo" : "Saldo ainda não informado") : "informado em " + inf.ultSaldo.data.split("-").reverse().join("/") + " (" + n(inf.ultSaldo.total) + ") · limite " + LIMITE, alerta ? "up" : "")}
+      ${(() => { const sp = saldoPorOperacao(recargas, res); if (sp) return k("Saldo Darb Oficial", n(sp.darb), "estimado · já descontado o consumo", sp.darb <= LIMITE ? "up" : "") + k("Saldo Motiva", n(sp.motiva), "estimado · já descontado o consumo", sp.motiva < 0 ? "up" : ""); return saldo == null ? "" : k("Saldo por operação", "—", owner ? "Informe o saldo de agora dividindo Darb e Motiva" : "Divisão ainda não informada"); })()}
       ${k("Média por dia", n(Math.round(mediaDia(c, res))), "últimos 7 dias fechados")}
       ${k("Recargas no mês", n((recargas || []).filter(r => r.status === "recarga" && String(r.data || "").slice(0, 7) === res.mes).reduce((a, r) => a + (+r.total || 0), 0)), "créditos comprados em " + mesNome)}
     </div>${owner ? `<div style="margin:6px 0 12px"><button class="primary" id="crSaldo">Informar saldo de agora</button> <span class="hint">Leia o saldo no painel e informe. O site desconta o consumo daí em diante e avisa quando chegar perto de ${LIMITE}.</span></div>` : ""}`;
@@ -353,7 +366,7 @@ const SupCore = (() => {
     const lst = [...(recargas || [])].sort((a, b) => (b.data + (b.criadoEm || 0)).localeCompare(a.data + (a.criadoEm || 0)));
     html += `<div class="card"><div class="toolbar"><h2 style="margin:0">Recargas e saldo informado</h2>${owner ? '<button class="primary" id="crAdd">+ Registrar</button>' : ""}</div>
       ${lst.length ? lst.map(r => `<div class="rep" style="grid-template-columns:90px 1fr auto"><div class="h">${esc(r.data.split("-").reverse().join("/"))}</div>
-        <div><span class="chip ${r.status === "saldo" ? "andamento" : "concluido"}">${r.status === "saldo" ? (r.dados === "agora" ? "Saldo do painel" : "Saldo no início do dia") : "Recarga"}</span> <b>${r.status === "saldo" ? "" : "+"}${n(r.total)}</b> créditos${r.obs ? `<div class="meta">${esc(r.obs)}</div>` : ""}</div>
+        <div><span class="chip ${r.status === "saldo" ? "andamento" : "concluido"}">${r.status === "saldo" ? (r.dados === "agora" ? "Saldo do painel" : "Saldo no início do dia") : "Recarga"}</span> <b>${r.status === "saldo" ? "" : "+"}${n(r.total)}</b> créditos${r.hora === "div" ? ` <span class="hint">· Darb ${n((+r.total || 0) - (+r.fila || 0))} · Motiva ${n(+r.fila || 0)}</span>` : ""}${r.obs ? `<div class="meta">${esc(r.obs)}</div>` : ""}</div>
         <div class="actions">${owner ? `<button data-crdel="${esc(r.id)}">✕</button>` : ""}</div></div>`).join("") : '<div class="empty">Nenhuma recarga registrada.</div>'}</div>`;
     return html;
   }
@@ -523,5 +536,5 @@ const SupCore = (() => {
     return l.join("\n");
   }
   return { DEF, TURNOS, ST, VST, LIMITE, minAgora, hm2min, turnoDe, horaDe, disparos, resp, tarefas, parseDados, tarefasDoDia, ckId, htmlChecklist, renderHora, textoWhats, curto,
-    puxarKommo, vId, filtrarErros, kpisValidacao, htmlTratadores, htmlListaValidacao, htmlPorVendedor, htmlQualidadeVendedor, htmlAtivos, htmlDashboard, htmlMeta, calcMeta, htmlBasesInfo, infoSaldo, calcSaldo, htmlCredito };
+    puxarKommo, vId, filtrarErros, kpisValidacao, htmlTratadores, htmlListaValidacao, htmlPorVendedor, htmlQualidadeVendedor, htmlAtivos, htmlDashboard, htmlMeta, calcMeta, htmlBasesInfo, saldoPorOperacao, infoSaldo, saldoPorOperacao, calcSaldo, htmlCredito };
 })();

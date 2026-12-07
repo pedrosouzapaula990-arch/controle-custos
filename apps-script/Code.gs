@@ -364,6 +364,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
 
   const consumo = { total: 0, vendas: 0, renovacoes: 0, linhasVendas: 0, linhasRenovacoes: 0, porBase: {}, porServidor: {}, porDia: {} };
   let consumoDesde = desde ? 0 : null;
+  const consumoDesdeBase = {};
   const erros = [], infoBases = [];
   const fimMes = new Date(Date.UTC(+hoje.slice(0, 4), +hoje.slice(5, 7), 0)).getUTCDate();
   const diaHoje = +hoje.slice(8, 10);
@@ -390,8 +391,8 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
       const cred = (telasOk ? telasN : 1) * (meses || 1);
       const servs = v("Servidor").split(",").map(x => x.trim()).filter(Boolean);
       if (desde) {
-        if (dc && dc >= desde && dc <= hoje) consumoDesde += cred;
-        if (dr && dr >= desde && dr <= hoje) consumoDesde += cred;
+        if (dc && dc >= desde && dc <= hoje) { consumoDesde += cred; consumoDesdeBase[b.nome] = (consumoDesdeBase[b.nome] || 0) + cred; }
+        if (dr && dr >= desde && dr <= hoje) { consumoDesde += cred; consumoDesdeBase[b.nome] = (consumoDesdeBase[b.nome] || 0) + cred; }
       }
       // Ativos / conciliação (toda a base, sem duplicados)
       const dvA = parse(v("Data de Vencimento"));
@@ -469,7 +470,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
   const ativos = { base: "Base Darb Oficial", agora: D.agora, total: ativ.agora, porBase: ativ.porBase, inicioMes: inicio, vendasMes: D.vendasMes, naoRenovaram: D.naoRenovaram, esperado: esperado,
     diferenca: esperado == null ? null : D.agora - esperado, renovados: D.renovados, taxaRenovacao: Math.round(taxaRen * 1000) / 10,
     venceRestoMes: D.venceRestoMes, diasRestantes: diasRest, previstoFimMes: prevFim, diaDoMes: diaHoje };
-  return { mes: mesAtual, hoje: hoje, desde: desde || "", bases: infoBases, consumo: consumo, consumoDesde: consumoDesde, erros: erros,
+  return { mes: mesAtual, hoje: hoje, desde: desde || "", bases: infoBases, consumo: consumo, consumoDesde: consumoDesde, consumoDesdeBase: consumoDesdeBase, erros: erros,
     ativos: ativos, vendedores: vend, serie: serie, _ids: { a: ativosIds, v: vencidosIds, n: ativ.porBase, b: idsB } };
 }
 
