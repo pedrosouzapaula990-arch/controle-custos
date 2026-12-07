@@ -454,7 +454,7 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
   </form>
 </div>
 
-<script src="suporte/sup-core.js?v=1796658113"></script>
+<script src="suporte/sup-core.js?v=1796658168"></script>
 <script>
 // ====== CONFIGURAÇÃO: cole aqui a URL do Web App do Apps Script ======
 const API_URL = "https://script.google.com/macros/s/AKfycby4poOb53Ar1FQ9IGSeeMScNtIkbFwJjhDqIWfgPqjZz-8alFa7NNWt9Exg9jnK-AGtCQ/exec";
@@ -888,6 +888,15 @@ async function loadVal(forcar,tent){
   if(valCarregando)return;
   if(!supPronto){setTimeout(()=>loadVal(forcar,tent),1500);return}
   valCarregando=true;$("vAtual").disabled=true;$("vAtual").textContent="Calculando…";
+  // Caminho rápido: último cálculo guardado no Netlify (atualizado sozinho a cada 5 min)
+  if(!forcar&&tent===0){
+    try{const j=await (await fetch("/val-dados",{cache:"no-store"})).json();
+      if(j&&j.ok&&j.res&&j.res.consumo&&(j.res.desde||"")===(SupCore.infoSaldo(supRecargas).desde||"")){
+        valRes=j.res;valFresh=true;try{localStorage.setItem("valcache_dono",JSON.stringify(j.res))}catch(e){}
+        if(j.res.basesUrl)$("vLink").href=j.res.basesUrl;showSupBanner("");
+        valCarregando=false;$("vAtual").disabled=false;$("vAtual").textContent="↻ Recalcular";renderSup();if(pagina==="calc"&&calcSub==="meta")renderCalcSub();return}
+    }catch(e){}
+  }
   let retry=false;
   try{const r=await api("validar",{aba:"Suporte",desde:SupCore.infoSaldo(supRecargas).desde||"",forcar:!!forcar&&tent===0});
     if(!r.consumo)throw new Error("Atualize o Apps Script com o código novo (Code.gs).");valRes=r;valFresh=true;try{localStorage.setItem("valcache_dono",JSON.stringify(r))}catch(e){}if(r.basesUrl)$("vLink").href=r.basesUrl;showSupBanner("");if(r.desatualizado)setTimeout(()=>{if(valRes&&valRes.desatualizado)loadVal(false)},60000)}
