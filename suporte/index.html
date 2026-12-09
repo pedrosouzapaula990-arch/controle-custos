@@ -190,6 +190,7 @@ button.ckbtn{cursor:pointer}
     <button data-sub="valid">Validação</button>
     <button data-sub="cred">Crédito</button>
     <button data-sub="escala">Escala</button>
+    <button data-sub="traf">Tráfego pago</button>
   </div>
 
   <div id="subCheck">
@@ -224,6 +225,8 @@ button.ckbtn{cursor:pointer}
   </div>
 
   <div id="subCred" hidden><div id="crBox"><div class="empty">Carregando…</div></div></div>
+
+  <div id="subTraf" hidden><div id="trBox"><div class="empty">Carregando o tráfego pago…</div></div></div>
 
   <div id="subEscala" hidden><div id="escBox"></div></div>
 
@@ -365,7 +368,7 @@ async function api(action,payload){
 }
 </script>
 <script src="esc-core.js?v=1795995148"></script>
-<script src="sup-core.js?v=1796665779"></script>
+<script src="sup-core.js?v=1796775667"></script>
 <script>
 // ============ estado ============
 let supItems=[],checks=[],marks=[],recargas=[],valRes=null,valCarregando=false,supCfg=null,supEditId=null,supConfirm=null,sub="check";
@@ -424,7 +427,7 @@ function renderValid(){
 }
 function render(){
   $("sDate").value=supDia;
-  $("subValid").hidden=sub!=="valid";$("subCred").hidden=sub!=="cred";$("subEscala").hidden=sub!=="escala";document.body.classList.toggle("esc-on",sub==="escala");if(sub==="escala")renderEscala();
+  $("subValid").hidden=sub!=="valid";$("subCred").hidden=sub!=="cred";$("subEscala").hidden=sub!=="escala";$("subTraf").hidden=sub!=="traf";if(sub==="traf")renderTraf();document.body.classList.toggle("esc-on",sub==="escala");if(sub==="escala")renderEscala();
   if(sub==="valid")renderValid();
   if(sub==="cred")$("crBox").innerHTML=SupCore.htmlCredito(valRes,recargas,false,true);
   $("subCheck").hidden=sub!=="check";
@@ -701,12 +704,25 @@ $("formRep").onsubmit=e=>{e.preventDefault();if(!escRep.plano)return;const op=es
   const o=escDocMes(op,escRep.origemMes),d=escDocMes(op,escRep.destMes);EscCore.aplicaCopia(o,d,escRep.plano,subst);$("ovRep").classList.remove("open");const dm=escRep.destMes;escMes=dm;escTry(()=>escSalvarMes(op,dm))};
 
 // ============ navegação ============
-document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{sub=b.dataset.sub;location.hash=sub==="check"?"":sub;render();if((sub==="valid"||sub==="cred")&&!valFresh)loadVal(false)});
-if(["#valid","#cred","#escala"].includes(location.hash))sub=location.hash.slice(1);
+document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{sub=b.dataset.sub;location.hash=sub==="check"?"":sub;render();if((sub==="valid"||sub==="cred"||sub==="traf")&&!valFresh)loadVal(false)});
+if(["#valid","#cred","#escala","#traf"].includes(location.hash))sub=location.hash.slice(1);
 $("sDate").onchange=()=>{if($("sDate").value){supDia=$("sDate").value;supConfirm=null;render()}};
 function mudaDia(n){const [y,m,d]=supDia.split("-").map(Number);const x=new Date(y,m-1,d+n);supDia=ym(x)+"-"+String(x.getDate()).padStart(2,"0");supConfirm=null;render()}
 $("dPrev").onclick=()=>mudaDia(-1);$("dNext").onclick=()=>mudaDia(1);
-render();loadSup().then(()=>{if(sub==="valid"||sub==="cred")loadVal(false)});
+// ---- Tráfego pago (Meta Ads, atualizado a cada 30 min no site principal) ----
+let metaAds=null,adMes=null,adsCarregando=false,adsErro="";
+const brl=v=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+async function loadAds(){if(adsCarregando)return;adsCarregando=true;try{const r=await fetch("/meta-dados",{cache:"no-store"});const j=await r.json();if(!j.ok)throw new Error(j.error||"Falha ao buscar o tráfego pago");metaAds=j.items||[];adsErro=metaAds.length?"":"Ainda sem dados do Meta."}catch(e){metaAds=[];adsErro=e.message}adsCarregando=false;if(sub==="traf")renderTraf()}
+function renderTraf(){
+  if(metaAds===null){loadAds()}
+  const box=$("trBox");
+  if(metaAds&&!metaAds.length&&adsErro){box.innerHTML='<div class="empty">'+adsErro+'</div>';return}
+  if(!valRes||!valRes.consumo){box.innerHTML='<div class="empty">Carregando os números…</div>';return}
+  box.innerHTML=SupCore.htmlDashboard("trafego",{res:valRes,brl:brl,ads:metaAds,adMes:adMes,recargas:recargas,marks:marks,custos:[]});
+  if($("adMes"))$("adMes").onchange=()=>{adMes=$("adMes").value;renderTraf()};
+}
+
+render();loadSup().then(()=>{if(sub==="valid"||sub==="cred"||sub==="traf")loadVal(false)});
 setInterval(()=>{if(!["ovSup","ovCk","ovVal","ovEsc","ovPes","ovCfg","ovRep"].some(id=>$(id).classList.contains("open")))loadSup()},60000);
 </script>
 </body>

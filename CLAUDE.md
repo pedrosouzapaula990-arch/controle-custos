@@ -19,7 +19,7 @@ Dois sites estáticos no Netlify, ambos publicados a partir deste repositório, 
 
 | Peça | Onde | Observações |
 |---|---|---|
-| Site do dono | `index.html` (raiz) → `controlegastos202.netlify.app` | Abas: Custos, Suporte, Calculadora, Dashboard |
+| Site do dono | `index.html` (raiz) → `controlegastos2022.netlify.app` | Abas: Custos, Suporte, Calculadora, Dashboard |
 | Site do suporte | `suporte/index.html` → `suporteeacompanhamento.netlify.app` (pasta `suporte/` tem o próprio `netlify.toml` e functions) | Só suporte: Hora a hora, Validação, Crédito, Escala etc. Sem custos |
 | Lógica compartilhada | `suporte/sup-core.js` (SupCore) e `suporte/esc-core.js` (EscCore, Escala) | Carregada nos dois sites com `sup-core.js?v=<timestamp>`. **Atualize o `?v=` em TODO commit que mexer em sup-core.js** (cache) |
 | Backend | `apps-script/Code.gs` (Google Apps Script Web App + planilha Google) | Ações: list, save, delete, upload, validar, kommoStatus, importar, importarMeta, metaList |
