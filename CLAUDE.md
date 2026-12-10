@@ -27,7 +27,7 @@ Dois sites estáticos no Netlify, ambos publicados a partir deste repositório, 
 | Proxy | `netlify/functions/api.mjs` (path `/api`) | Repassa POST ao Apps Script. Existe porque chamar o Apps Script direto dava bloqueio no Safari/iPhone. **Timeout de ~30 s**: o cálculo "forçado" do Recalcular pode estourar (504); o Apps Script termina e salva mesmo assim, depois a leitura normal pega o resultado |
 
 Functions do Netlify (`netlify/functions/`):
-- `kommo-agendada.mjs` — agenda `0 10,16,22 * * *` (UTC) = **7h, 13h e 19h de Brasília**; chama `kommo-extrair-background.mjs`. `kommo-teste.mjs` é de diagnóstico.
+- `kommo-agendada.mjs` — agenda `0 9,16,22 * * *` (UTC) = **6h, 13h e 19h de Brasília** (a de 6h foi antecipada de 7h a pedido do Pedro em 10/12, para pegar a base antes de alguém renovar); chama `kommo-extrair-background.mjs`. `kommo-teste.mjs` é de diagnóstico.
 - `meta-extrair.mjs` (`/meta-extrair`), `meta-agendada.mjs` (a cada 30 min), `meta-dados.mjs` (`/meta-dados`). Dados do Meta ficam no **Netlify Blobs** (store `meta`, chaves `linhas` e `ultima`); o site lê de lá porque o Apps Script é lento.
 - `val-agendada.mjs` (a cada 5 min) → `val-atualizar-background.mjs` guarda o último cálculo das bases no Blobs (`meta`/`validacao`); `val-dados.mjs` (`/val-dados`) serve na hora. Só o site do **dono** usa esse atalho; o do suporte usa cache no navegador (localStorage).
 - Dependência: `@netlify/blobs`.
@@ -60,7 +60,7 @@ Ele preenche só os clientes ativos. Padrões (todos editáveis): ticket médio 
 - Vendas perdidas não são necessárias.
 - Em 13/11 a extração por API foi posta em espera (a API perdia campos e gerava erros falsos); a base **manual** colada na planilha é a confiável. Depois a extração no Netlify foi retomada e roda 3×/dia. Falta validar a extração com Usuário/Telefone e refazer o cruzamento da Authentic.
 - Objetivo geral: sistema **100% automático**, sem o Pedro informar dados (ex.: início do mês de ativos vem das fotos).
-- **Frequências (não mexer):** Kommo 7h, 13h, 19h · Meta a cada 30 min · cálculo do Crédito guardado a cada 5 min. O botão manual de puxar gasta o mesmo que uma rodada (~1,5 crédito, estimativa).
+- **Frequências (não mexer):** Kommo 6h, 13h, 19h · Meta a cada 30 min · cálculo do Crédito guardado a cada 5 min. O botão manual de puxar gasta o mesmo que uma rodada (~1,5 crédito, estimativa).
 
 ### Meta Ads / aba "Tráfego pago" (Dashboard)
 - Graph API v21.0, conta única `act_1583593523071280` (The Best Business), app "API Custos". Insights por campanha e por dia, últimos 45 dias.
@@ -85,6 +85,12 @@ Ele preenche só os clientes ativos. Padrões (todos editáveis): ticket médio 
 
 ### Escala (aba do suporte)
 - Operações **STREAM** e **DARB**, armazenadas separadas; 4 funções por dia; calendário; cadastro de pessoas; avisos/validações (incompatível, cruzado STREAM×DARB, folga habitual, inativo etc.); resumo do time com **quantidade de dias que cada um trabalha**; copiar/repetir dia ou semana com **pré-visualização e sem sobrescrever** sem confirmação. Lógica em `esc-core.js`.
+
+### Ativos por dia (Dashboard do dono, aba "Ativos por dia")
+- Substitui a planilha do Pedro: colunas Ativos total, A vencer (mês), Ativos 23h59, Saldo do dia, Vence hoje, Renovados hoje, Vencia e não renovou, Renovados no mês, Vencidos no mês, % renovação. Por base (Darb Oficial, Motiva).
+- Dias 01 a 10/12 da Darb vêm da planilha (constante `ATIVOS_PLANILHA` em `sup-core.js`). Daqui para frente: gatilho `fotoManha` (Apps Script, ~6h30) grava o **Vence hoje** do dia (uma vez só) e **fecha o dia anterior** em `tabela-ativos-dia.json` (pasta do Drive das fotos), servido em `ativosDia` no resultado de `validar`.
+- Regra do Pedro: "fechado de ontem" = renovações com data até ontem e vencidos com vencimento até anteontem; quem vence ontem ainda não estava vencido à meia-noite. Ativos ao fim de ontem = vencimento a partir de ontem. A coluna "última data de vencimento" **não é confiável**; por isso o "Vence hoje" é guardado de manhã (6h, sem ninguém logado), não reconstruído depois.
+- **Em conferência:** início do mês do sistema (6.291, foto de 30/11) ≠ planilha (6.362). "Vencia e não renovou" ainda sem definição (não fecha com Vence hoje), fica em branco nos dias novos. Motiva: falta o início do mês.
 
 ### Outras
 - Dashboard do dono inclui Resumão, Tráfego pago etc. Há dúvida aberta sobre remover "Hora a hora" do site do dono (sem resposta).

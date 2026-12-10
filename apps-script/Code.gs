@@ -191,7 +191,7 @@ function validar_(p) {
   }
   return calcularESalvar_(desde);
 }
-function calcularESalvar_(desde) {
+function calcularESalvar_(desde, pos) {
   const tz = Session.getScriptTimeZone();
   const agora = new Date();
   const hoje = Utilities.formatDate(agora, tz, "yyyy-MM-dd");
@@ -223,8 +223,36 @@ function calcularESalvar_(desde) {
   out.basesAlteradas = Utilities.formatDate(va.alterada, tz, "dd/MM HH:mm");
   out.basesAlteradasMs = va.alterada.getTime();
   out.calculadoEm = Utilities.formatDate(agora, tz, "dd/MM HH:mm");
+  if (pos) { try { pos(out, hoje); } catch (e) { out.ativosDiaErro = String(e.message || e); } }
+  try { out.ativosDia = lerDia_(); } catch (e) {}
   try { arquivoCalculo_().setContent(JSON.stringify({ versao: va.versao, out: out })); } catch (e) {}
   return out;
+}
+// ---- Tabela "Ativos por dia": guarda, por dia e por base, os números fechados ----
+// Rodada das 6h30 (antes de alguém renovar): grava o "vence hoje" e o "a vencer no mês" do dia e FECHA o dia anterior
+// (ativos ao fim de ontem = vencimento a partir de ontem; renovados/vencidos do mês até ontem; renovados ontem).
+function arquivoDia_() {
+  const nome = "tabela-ativos-dia.json", pasta = pasta_(), it = pasta.getFilesByName(nome);
+  return it.hasNext() ? it.next() : pasta.createFile(nome, "{}", "application/json");
+}
+function lerDia_() { try { return JSON.parse(arquivoDia_().getBlob().getDataAsString()) || {}; } catch (e) { return {}; } }
+function registrarManha_(out, hoje) {
+  const det = (out.ativos || {}).porBaseDet || {}, dia = lerDia_();
+  const ontem = new Date(Date.parse(hoje + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
+  const H = dia[hoje] = dia[hoje] || {}, O = dia[ontem] = dia[ontem] || {};
+  if (!H.vh) { H.vh = {}; H.vc = {}; }            // o vence hoje é gravado uma vez só, na primeira rodada da manhã
+  O.fim = O.fim || {}; O.rh = O.rh || {}; O.rm = O.rm || {}; O.vm = O.vm || {};
+  Object.keys(det).forEach(b => {
+    const d = det[b];
+    if (H.vh[b] == null) { H.vh[b] = d.vh || 0; H.vc[b] = d.vc || 0; }
+    O.fim[b] = d.fimOnt || 0; O.rh[b] = d.rhOnt || 0; O.rm[b] = d.renOntem || 0; O.vm[b] = d.naoOntem || 0;
+  });
+  H.gravadoEm = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM HH:mm");
+  arquivoDia_().setContent(JSON.stringify(dia));
+}
+function fotoManha() {
+  const salvo = lerSalvo_();
+  calcularESalvar_(salvo ? (salvo.out.desde || "") : "", registrarManha_);
 }
 // Foto diária dos IDs ativos/vencidos (uma por dia, sobrescrita ao longo do dia) e comparação com o início do mês e com ontem
 function fotoDia_(data, criar) {
@@ -323,6 +351,7 @@ function garantirGatilhos_() {
   if (p.getProperty("GATILHOS_OK") === hoje) return;
   const ex = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
   if (ex.indexOf("fotoFimDoDia") < 0) ScriptApp.newTrigger("fotoFimDoDia").timeBased().everyDays(1).atHour(23).nearMinute(50).create();
+  if (ex.indexOf("fotoManha") < 0) ScriptApp.newTrigger("fotoManha").timeBased().everyDays(1).atHour(6).nearMinute(30).create();
   // a extração do Kommo roda no Netlify: desliga os gatilhos antigos do Google (gastavam a cota diária)
   ScriptApp.getProjectTriggers().filter(t => ["puxarBasesKommo", "continuarKommo"].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
   p.setProperty("GATILHOS_OK", hoje);
@@ -403,6 +432,14 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
       // "fechado até ontem" = como o ao vivo estava no fim de ontem: renovações até ontem × não renovados com vencimento antes de ontem
       if (dr && dr < hoje && dr.slice(0, 7) === mesAtual) dB.renOntem++;
       if (dvA && dvA < ontem && dvA.slice(0, 7) === mesAtual) dB.naoOntem++;
+      // contagens do dia (para a tabela "Ativos por dia"): vence hoje, a vencer no mês, ativos ao fim de ontem, renovados ontem
+      if (dvA) {
+        dB.vh = dB.vh || 0; dB.vc = dB.vc || 0; dB.fimOnt = dB.fimOnt || 0; dB.rhOnt = dB.rhOnt || 0;
+        if (dvA === hoje) dB.vh++;
+        if (dvA >= hoje && dvA.slice(0, 7) === mesAtual) dB.vc++;
+        if (dvA >= ontem) dB.fimOnt++;
+      }
+      if (dr && dr === ontem) { dB.rhOnt = (dB.rhOnt || 0) + 1; }
       if (dvA && dvA > hoje) { const o = prev.venc[b.nome][dvA] = prev.venc[b.nome][dvA] || { cred: 0, n: 0 }; o.cred += cred; o.n++; }
       if (dvA && dvA < hoje && dvA.slice(0, 7) === mesAtual) rnB[b.nome].nao++;
       if (dr && dr < hoje && dr.slice(0, 7) === mesAtual) rnB[b.nome].ren++;
@@ -485,7 +522,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
     diferenca: esperado == null ? null : D.agora - esperado, renovados: D.renovados, taxaRenovacao: Math.round(taxaRen * 1000) / 10,
     taxaRenovacaoOntem: (D.renOntem + D.naoOntem) ? Math.round(D.renOntem / (D.renOntem + D.naoOntem) * 1000) / 10 : null,
     renovadosOntem: D.renOntem || 0, naoRenovaramOntem: D.naoOntem || 0,
-    venceRestoMes: D.venceRestoMes, diasRestantes: diasRest, previstoFimMes: prevFim, diaDoMes: diaHoje };
+    venceRestoMes: D.venceRestoMes, diasRestantes: diasRest, previstoFimMes: prevFim, diaDoMes: diaHoje, porBaseDet: detAt };
   return { mes: mesAtual, hoje: hoje, desde: desde || "", bases: infoBases, consumo: consumo, consumoDesde: consumoDesde, consumoDesdeBase: consumoDesdeBase, previsao: prev, erros: erros,
     ativos: ativos, vendedores: vend, serie: serie, _ids: { a: ativosIds, v: vencidosIds, n: ativ.porBase, b: idsB } };
 }

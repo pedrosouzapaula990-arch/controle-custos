@@ -425,22 +425,37 @@ const SupCore = (() => {
     const res = c.res, a = res.ativos || {}, n = x => (+x || 0).toLocaleString("pt-BR");
     const k = (l, v, note, cls) => `<div class="card kpi"><div class="lbl">${l}</div><div class="val ${cls || ""}">${v}</div><div class="note">${note || ""}</div></div>`;
     const dd = x => x.split("-").reverse().slice(0, 2).join("/"), pc = (r, v) => (r + v) ? (r / (r + v) * 100).toFixed(1).replace(".", ",") + "%" : "—";
-    const linhas = ATIVOS_PLANILHA.map(r => Object.assign({}, r));
-    const hoje = res.hoje, L = linhas.find(r => r.d === hoje);
-    if (L) { L.vivo = true; L.rm = a.renovados; L.vm = a.naoRenovaram; L.agora = a.agora; }
-    const dif = (a.inicioMes != null) ? a.inicioMes - ATIVOS_PLANILHA[0].ini : null;
+    const reg = res.ativosDia || {}, det = a.porBaseDet || {}, hoje = res.hoje;
     const cel = v => v == null ? "—" : n(v);
-    const corpo = linhas.slice().reverse().map(r => {
-      const saldo = r.fim != null ? r.fim - r.ini : null;
-      return `<tr${r.vivo ? ' style="background:var(--accent-soft)"' : ""}><td><b>${dd(r.d)}</b>${r.vivo ? '<div class="det">hoje (ao vivo)</div>' : ""}</td><td>${cel(r.ini)}</td><td>${cel(r.vc)}</td><td>${r.fim != null ? n(r.fim) : (r.agora != null ? n(r.agora) + '<div class="det">agora; fecha 23h50</div>' : "—")}</td><td>${saldo == null ? "—" : (saldo > 0 ? "+" : "") + n(saldo)}</td><td>${cel(r.vh)}</td><td>${cel(r.rh)}</td><td>${cel(r.nr)}</td><td>${cel(r.rm)}</td><td>${cel(r.vm)}</td><td><b>${r.rm != null && r.vm != null ? pc(r.rm, r.vm) : "—"}</b></td></tr>`;
-    }).join("");
     const th = t => `<td class="hint">${t}</td>`;
-    return `<div class="kpis">${k("Início do mês (planilha)", n(ATIVOS_PLANILHA[0].ini), "Darb Oficial, dia 01/12")}${k("Início do mês (sistema)", a.inicioMes != null ? n(a.inicioMes) : "—", (a.origemInicio || "") + (dif ? " · diferença " + (dif > 0 ? "+" : "") + n(dif) : ""), dif && Math.abs(dif) > 0 ? "up" : "")}${k("Ativos agora", n(a.agora), "Darb · total das duas bases " + n(a.total))}${k("Renovação do mês", a.taxaRenovacao != null ? String(a.taxaRenovacao).replace(".", ",") + "%" : "—", n(a.renovados) + " renovados · " + n(a.naoRenovaram) + " vencidos")}${k("Previsão fim do mês", n(a.previstoFimMes), "ativos, Darb Oficial")}</div>
-      ${dif ? `<div class="card" style="border-color:var(--danger,#c0392b)"><b>Atenção:</b> o início do mês do sistema (${n(a.inicioMes)}) não bate com o da planilha (${n(ATIVOS_PLANILHA[0].ini)}). Diferença de ${n(Math.abs(dif))} clientes. Em conferência: a foto de fim de dia desta noite será comparada com o fechamento da planilha.</div>` : ""}
-      <div class="card"><h2>Darb Oficial · dia a dia</h2><div style="max-height:60vh;overflow:auto"><table class="dtab"><tr>${th("Data")}${th("Ativos total")}${th("A vencer (mês)")}${th("Ativos 23h59")}${th("Saldo do dia")}${th("Vence hoje")}${th("Renovados hoje")}${th("Vencia e não renovou")}${th("Renovados no mês")}${th("Vencidos no mês")}${th("% renovação")}</tr>${corpo}</table></div>
-      <div class="hint" style="margin-top:6px">Dias 01 a 09: copiados da planilha (referência). Hoje: "Renovados no mês" e "Vencidos no mês" vêm do sistema, ao vivo. "Saldo do dia" = ativos 23h59 menos ativos do início do dia. A partir de amanhã o sistema passa a guardar o "Vence hoje" cedo e fechar cada dia sozinho. Motiva entra quando eu tiver o início do mês dela.</div></div>`;
+    // monta as linhas de uma base: histórico da planilha (só Darb) + dias guardados pelo sistema + hoje ao vivo
+    const tabela = (base, seed) => {
+      const R = {};
+      (seed || []).forEach(r => R[r.d] = Object.assign({}, r));
+      Object.keys(reg).forEach(d => {
+        const g = reg[d] || {}, r = R[d] = R[d] || { d: d };
+        if (g.vh && g.vh[base] != null && r.vh == null) r.vh = g.vh[base];
+        if (g.vc && g.vc[base] != null && r.vc == null) r.vc = g.vc[base];
+        if (g.fim && g.fim[base] != null && r.fim == null) { r.fim = g.fim[base]; r.rh = g.rh[base]; r.rm = g.rm[base]; r.vm = g.vm[base]; r.sis = true; }
+      });
+      const dt = det[base] || (base === "Base Darb Oficial" ? { agora: a.agora, renovados: a.renovados, naoRenovaram: a.naoRenovaram } : null);
+      if (dt) { const r = R[hoje] = R[hoje] || { d: hoje }; r.vivo = true; r.agora = dt.agora; r.rm = dt.renovados; r.vm = dt.naoRenovaram; if (r.vh == null) r.vh = dt.vh; if (r.vc == null) r.vc = dt.vc; }
+      const ds = Object.keys(R).sort();
+      ds.forEach((d, i) => { const r = R[d], pr = i ? R[ds[i - 1]] : null; if (r.ini == null && pr && pr.fim != null) r.ini = pr.fim; });
+      if (!ds.length) return '<div class="hint">Ainda sem dias guardados para esta base. O primeiro fechamento sai amanhã às 6h30.</div>';
+      const corpo = ds.slice().reverse().map(d => {
+        const r = R[d], saldo = r.fim != null && r.ini != null ? r.fim - r.ini : null;
+        return `<tr${r.vivo ? ' style="background:var(--accent-soft)"' : ""}><td><b>${dd(d)}</b>${r.vivo ? '<div class="det">hoje (ao vivo)</div>' : r.sis ? '<div class="det">sistema</div>' : ""}</td><td>${cel(r.ini)}</td><td>${cel(r.vc)}</td><td>${r.fim != null ? n(r.fim) : (r.agora != null ? n(r.agora) + '<div class="det">agora</div>' : "—")}</td><td>${saldo == null ? "—" : (saldo > 0 ? "+" : "") + n(saldo)}</td><td>${cel(r.vh)}</td><td>${cel(r.rh)}</td><td>${cel(r.nr)}</td><td>${cel(r.rm)}</td><td>${cel(r.vm)}</td><td><b>${r.rm != null && r.vm != null ? pc(r.rm, r.vm) : "—"}</b></td></tr>`;
+      }).join("");
+      return `<div style="max-height:60vh;overflow:auto"><table class="dtab"><tr>${th("Data")}${th("Ativos total")}${th("A vencer (mês)")}${th("Ativos 23h59")}${th("Saldo do dia")}${th("Vence hoje")}${th("Renovados hoje")}${th("Vencia e não renovou")}${th("Renovados no mês")}${th("Vencidos no mês")}${th("% renovação")}</tr>${corpo}</table></div>`;
+    };
+    const dif = (a.inicioMes != null) ? a.inicioMes - ATIVOS_PLANILHA[0].ini : null;
+    const bases = Object.keys(det).length ? Object.keys(det) : ["Base Darb Oficial", "Base Motiva"];
+    return `<div class="kpis">${k("Início do mês (planilha)", n(ATIVOS_PLANILHA[0].ini), "Darb Oficial, dia 01/12")}${k("Início do mês (sistema)", a.inicioMes != null ? n(a.inicioMes) : "—", (a.origemInicio || "") + (dif ? " · diferença " + (dif > 0 ? "+" : "") + n(dif) : ""), dif ? "up" : "")}${k("Ativos agora", n(a.agora), "Darb · total das duas bases " + n(a.total))}${k("Renovação do mês", a.taxaRenovacao != null ? String(a.taxaRenovacao).replace(".", ",") + "%" : "—", n(a.renovados) + " renovados · " + n(a.naoRenovaram) + " vencidos")}${k("Previsão fim do mês", n(a.previstoFimMes), "ativos, Darb Oficial")}</div>
+      ${dif ? `<div class="card" style="border-color:var(--danger,#c0392b)"><b>Atenção:</b> o início do mês do sistema (${n(a.inicioMes)}) não bate com o da planilha (${n(ATIVOS_PLANILHA[0].ini)}). Diferença de ${n(Math.abs(dif))} clientes. Em conferência com o fechamento guardado pelo sistema.</div>` : ""}
+      ${bases.map(b => `<div class="card"><h2>${esc(b)} · dia a dia</h2>${tabela(b, b === "Base Darb Oficial" ? ATIVOS_PLANILHA : null)}</div>`).join("")}
+      <div class="hint">Dias até 10/12 (Darb): copiados da planilha. Dias novos ("sistema"): o sistema roda todo dia às 6h30, antes de alguém renovar, grava o "Vence hoje" e fecha o dia anterior (renovados e vencidos do mês até ontem, ativos com vencimento a partir de ontem). "Vencia e não renovou" ainda não é calculado pelo sistema. Motiva: sem histórico antes do primeiro fechamento.</div>`;
   }
-
   function htmlDashboard(sub, c) {
     const res = c.res, brl = c.brl, n = x => (+x || 0).toLocaleString("pt-BR");
     const k = (l, v, note, cls) => `<div class="card kpi"><div class="lbl">${l}</div><div class="val ${cls || ""}">${v}</div><div class="note">${note || ""}</div></div>`;
