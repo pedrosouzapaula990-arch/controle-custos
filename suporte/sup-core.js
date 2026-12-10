@@ -406,6 +406,41 @@ const SupCore = (() => {
   // ---------- DASHBOARD (aba só do dono) ----------
   const ultMeses = (mes, k) => { const [y, m] = mes.split("-").map(Number), l = []; for (let i = k - 1; i >= 0; i--) { const d = new Date(y, m - 1 - i, 1); l.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")); } return l; };
   const mesCurto = m => { const [y, mm] = m.split("-"); return new Date(+y, +mm - 1, 1).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") + "/" + y.slice(2); };
+  // ---------- ATIVOS POR DIA (Darb Oficial) ----------
+  // Histórico de 01/12 a 09/12 copiado da planilha do Pedro (referência). d=data, ini=ativos total, vc=clientes a vencer (mês), fim=ativos 23h59,
+  // vh=vence hoje, rh=renovados hoje, nr=vencia hoje e não renovou, rm=renovados no mês, vm=vencidos no mês. Daqui para frente o sistema guarda sozinho.
+  const ATIVOS_PLANILHA = [
+    { d: "2026-12-01", ini: 6362, vc: 5839, fim: 6362, vh: 63, rh: 168, nr: 114, rm: 173, vm: 0 },
+    { d: "2026-12-02", ini: 6362, vc: 5614, fim: 6402, vh: 116, rh: 197, nr: 128, rm: 380, vm: 46 },
+    { d: "2026-12-03", ini: 6402, vc: 5474, fim: 6433, vh: 110, rh: 129, nr: 82, rm: 516, vm: 58 },
+    { d: "2026-12-04", ini: 6433, vc: 5301, fim: 6467, vh: 98, rh: 172, nr: 134, rm: 686, vm: 87 },
+    { d: "2026-12-05", ini: 6467, vc: 5079, fim: 6518, vh: 127, rh: 197, nr: 146, rm: 892, vm: 115 },
+    { d: "2026-12-06", ini: 6518, vc: 4868, fim: 6563, vh: 244, rh: 190, nr: 119, rm: 1080, vm: 144 },
+    { d: "2026-12-07", ini: 6563, vc: 4592, fim: 6587, vh: 169, rh: 240, nr: 161, rm: 1323, vm: 176 },
+    { d: "2026-12-08", ini: 6587, vc: 4388, fim: 6623, vh: 166, rh: 178, nr: 112, rm: 1503, vm: 208 },
+    { d: "2026-12-09", ini: 6623, vc: 4168, fim: 6641, vh: 129, rh: 190, nr: 130, rm: 1695, vm: 254 },
+    { d: "2026-12-10", ini: 6641, vh: 144 }
+  ];
+  function htmlAtivosDia(c) {
+    const res = c.res, a = res.ativos || {}, n = x => (+x || 0).toLocaleString("pt-BR");
+    const k = (l, v, note, cls) => `<div class="card kpi"><div class="lbl">${l}</div><div class="val ${cls || ""}">${v}</div><div class="note">${note || ""}</div></div>`;
+    const dd = x => x.split("-").reverse().slice(0, 2).join("/"), pc = (r, v) => (r + v) ? (r / (r + v) * 100).toFixed(1).replace(".", ",") + "%" : "—";
+    const linhas = ATIVOS_PLANILHA.map(r => Object.assign({}, r));
+    const hoje = res.hoje, L = linhas.find(r => r.d === hoje);
+    if (L) { L.vivo = true; L.rm = a.renovados; L.vm = a.naoRenovaram; L.agora = a.agora; }
+    const dif = (a.inicioMes != null) ? a.inicioMes - ATIVOS_PLANILHA[0].ini : null;
+    const cel = v => v == null ? "—" : n(v);
+    const corpo = linhas.slice().reverse().map(r => {
+      const saldo = r.fim != null ? r.fim - r.ini : null;
+      return `<tr${r.vivo ? ' style="background:var(--accent-soft)"' : ""}><td><b>${dd(r.d)}</b>${r.vivo ? '<div class="det">hoje (ao vivo)</div>' : ""}</td><td>${cel(r.ini)}</td><td>${cel(r.vc)}</td><td>${r.fim != null ? n(r.fim) : (r.agora != null ? n(r.agora) + '<div class="det">agora; fecha 23h50</div>' : "—")}</td><td>${saldo == null ? "—" : (saldo > 0 ? "+" : "") + n(saldo)}</td><td>${cel(r.vh)}</td><td>${cel(r.rh)}</td><td>${cel(r.nr)}</td><td>${cel(r.rm)}</td><td>${cel(r.vm)}</td><td><b>${r.rm != null && r.vm != null ? pc(r.rm, r.vm) : "—"}</b></td></tr>`;
+    }).join("");
+    const th = t => `<td class="hint">${t}</td>`;
+    return `<div class="kpis">${k("Início do mês (planilha)", n(ATIVOS_PLANILHA[0].ini), "Darb Oficial, dia 01/12")}${k("Início do mês (sistema)", a.inicioMes != null ? n(a.inicioMes) : "—", (a.origemInicio || "") + (dif ? " · diferença " + (dif > 0 ? "+" : "") + n(dif) : ""), dif && Math.abs(dif) > 0 ? "up" : "")}${k("Ativos agora", n(a.agora), "Darb · total das duas bases " + n(a.total))}${k("Renovação do mês", a.taxaRenovacao != null ? String(a.taxaRenovacao).replace(".", ",") + "%" : "—", n(a.renovados) + " renovados · " + n(a.naoRenovaram) + " vencidos")}${k("Previsão fim do mês", n(a.previstoFimMes), "ativos, Darb Oficial")}</div>
+      ${dif ? `<div class="card" style="border-color:var(--danger,#c0392b)"><b>Atenção:</b> o início do mês do sistema (${n(a.inicioMes)}) não bate com o da planilha (${n(ATIVOS_PLANILHA[0].ini)}). Diferença de ${n(Math.abs(dif))} clientes. Em conferência: a foto de fim de dia desta noite será comparada com o fechamento da planilha.</div>` : ""}
+      <div class="card"><h2>Darb Oficial · dia a dia</h2><div style="max-height:60vh;overflow:auto"><table class="dtab"><tr>${th("Data")}${th("Ativos total")}${th("A vencer (mês)")}${th("Ativos 23h59")}${th("Saldo do dia")}${th("Vence hoje")}${th("Renovados hoje")}${th("Vencia e não renovou")}${th("Renovados no mês")}${th("Vencidos no mês")}${th("% renovação")}</tr>${corpo}</table></div>
+      <div class="hint" style="margin-top:6px">Dias 01 a 09: copiados da planilha (referência). Hoje: "Renovados no mês" e "Vencidos no mês" vêm do sistema, ao vivo. "Saldo do dia" = ativos 23h59 menos ativos do início do dia. A partir de amanhã o sistema passa a guardar o "Vence hoje" cedo e fechar cada dia sozinho. Motiva entra quando eu tiver o início do mês dela.</div></div>`;
+  }
+
   function htmlDashboard(sub, c) {
     const res = c.res, brl = c.brl, n = x => (+x || 0).toLocaleString("pt-BR");
     const k = (l, v, note, cls) => `<div class="card kpi"><div class="lbl">${l}</div><div class="val ${cls || ""}">${v}</div><div class="note">${note || ""}</div></div>`;
@@ -458,6 +493,7 @@ const SupCore = (() => {
         <div class="grid2"><div class="card"><h2>Vendas por vendedor · ${esc(nomeMes(mSel))}</h2>${barras(vend)}</div><div class="card"><h2>Vendas por dia · ${esc(nomeMes(mSel))}</h2>${barras(dias)}</div></div>
         ${tabela}<div class="card"><h2>Vendas por mês</h2>${barras(meses.map(m => [mesCurto(m), (sr.vendasMes || {})[m] || 0]))}</div>${htmlQualidadeVendedor(res)}`;
     }
+    if (sub === "ativosdia") return htmlAtivosDia(c);
     if (sub === "trafego") {
       const nomeMes = m => new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 15).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
       const ads = c.ads && c.ads.filter(a => (a.data || "") >= "2026-11-26"); // mostra só a partir de 26/11/2026
