@@ -1053,5 +1053,16 @@ setInterval(()=>{
 },60000);
 
 </script>
+<div id="kommoHora" style="position:fixed;right:10px;bottom:10px;z-index:50;padding:5px 10px;border-radius:999px;border:1px solid var(--line,#2a2f3a);background:var(--card,#14171d);color:var(--muted,#9aa3b2);font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none" hidden></div>
+<script>
+(function(){
+  function ler(){try{if(typeof valRes!=="undefined"&&valRes&&valRes.basesAlteradas)return valRes}catch(e){}
+    for(const k of ["valcache_dono","valcache_sup"]){try{const r=JSON.parse(localStorage.getItem(k)||"null");if(r&&r.basesAlteradas)return r}catch(e){}}return null}
+  function mostrar(){const el=document.getElementById("kommoHora"),r=ler();if(!el)return;if(!r){el.hidden=true;return}
+    const velho=r.basesAlteradasMs&&(Date.now()-r.basesAlteradasMs)>8*3600*1000;
+    el.hidden=false;el.textContent="Kommo: bases de "+r.basesAlteradas+(velho?" · desatualizado":"");el.style.color=velho?"#e5736b":"";el.style.borderColor=velho?"#e5736b":""}
+  mostrar();setInterval(mostrar,4000);
+})();
+</script>
 </body>
 </html>
