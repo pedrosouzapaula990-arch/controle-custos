@@ -8,6 +8,26 @@ const pct = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y)
 export default async (req) => {
   const u = new URL(req.url);
   if (createHash("sha256").update(u.searchParams.get("k") || "").digest("hex") !== HASH) return new Response("não autorizado", { status: 403 });
+
+  if (u.searchParams.get("sonda")) { // sonda de estrutura: devolve só nomes de campos, nunca o texto das mensagens
+    const sub = String(process.env.KOMMO_SUBDOMINIO || "").trim(), H = { Authorization: "Bearer " + String(process.env.KOMMO_TOKEN || "").trim(), Accept: "application/json" };
+    const caminhos = (o, pre = "", d = 0) => o && typeof o === "object" && d < 5 ? Object.entries(o).flatMap(([k, v]) => v && typeof v === "object" ? caminhos(v, pre + k + ".", d + 1) : [pre + k + ":" + typeof v + (typeof v === "string" ? "(" + Math.min(v.length, 999) + ")" : "")]) : [];
+    const get = async (path) => { try { const r = await fetch(`https://${sub}.kommo.com${path}`, { headers: H }); let j = null; try { j = r.status === 204 ? null : await r.json(); } catch (e) {} return { status: r.status, j }; } catch (e) { return { status: 0, erro: e.message }; } };
+    const r = { };
+    const agora = Math.floor(Date.now() / 1000);
+    const ev = await get(`/api/v4/events?limit=5&filter[type]=incoming_chat_message,outgoing_chat_message&filter[created_at][from]=${agora - 3600}`);
+    const e0 = ev.j && ev.j._embedded && ev.j._embedded.events && ev.j._embedded.events[0];
+    r.evento = { status: ev.status, campos: e0 ? caminhos({ value_after: e0.value_after, value_before: e0.value_before, _embedded: e0._embedded }) : null };
+    const lead = e0 && e0.entity_id;
+    const tk = await get("/api/v4/talks?limit=1"); r.talks = { status: tk.status, campos: tk.j && tk.j._embedded && tk.j._embedded.talks ? caminhos(tk.j._embedded.talks[0]) : (tk.j ? Object.keys(tk.j) : null) };
+    if (lead) {
+      const nt = await get(`/api/v4/leads/${lead}/notes?limit=10`); const notas = (nt.j && nt.j._embedded && nt.j._embedded.notes) || [];
+      r.notas = { status: nt.status, tipos: [...new Set(notas.map(n => n.note_type))], amostra: notas[0] ? caminhos(notas[0].params || {}) : null };
+      const ch = await get(`/api/v4/contacts/chats?chat_id=`); r.contatosChats = { status: ch.status };
+    }
+    r.users = (await get("/api/v4/account?with=amojo_id")).status;
+    return new Response(JSON.stringify(r, null, 1), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+  }
   const t0 = Date.now(), sub = String(process.env.KOMMO_SUBDOMINIO || "").trim(), token = String(process.env.KOMMO_TOKEN || "").trim();
   const horas = Math.min(12, Math.max(1, +u.searchParams.get("horas") || 3)), maxPag = Math.min(20, Math.max(1, +u.searchParams.get("paginas") || 8));
   const agora = Math.floor(Date.now() / 1000), de = agora - horas * 3600, H = { Authorization: "Bearer " + token, Accept: "application/json" };
