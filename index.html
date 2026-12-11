@@ -157,6 +157,7 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
 <body>
 <div class="wrap">
   <nav class="tabs"><a href="#custos" id="tabCustos" class="on">Custos</a><a href="#suporte" id="tabSuporte">Suporte</a><a href="#calculadora" id="tabCalc">Calculadora</a><a href="#dashboard" id="tabDash">Dashboard</a></nav>
+  <div id="kommoHora" style="margin:6px 0 0;padding:0;font-size:12px;color:var(--muted,#9aa3b2)" hidden></div>
   <div id="pgCustos">
   <header>
     <div>
@@ -454,7 +455,7 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
   </form>
 </div>
 
-<script src="suporte/sup-core.js?v=1796944865"></script>
+<script src="suporte/sup-core.js?v=1796955877"></script>
 <script>
 // ====== CONFIGURAÇÃO: cole aqui a URL do Web App do Apps Script ======
 const API_URL = "https://script.google.com/macros/s/AKfycby4poOb53Ar1FQ9IGSeeMScNtIkbFwJjhDqIWfgPqjZz-8alFa7NNWt9Exg9jnK-AGtCQ/exec";
@@ -921,6 +922,9 @@ function renderValid(){
 ["fvSt","fvNv","fvTp","fvVend","fvBase"].forEach(id=>$(id).onchange=renderValid);
 $("vAtual").onclick=()=>loadVal(true);
 $("vKommo").onclick=()=>SupCore.puxarKommo((a,p)=>api(a,{aba:"Suporte",...(p||{})}),$("vKommo"),showSupBanner,()=>loadVal(true));
+
+// Status do Kommo ao vivo: qualquer aparelho vê "puxando agora" mesmo que a puxada tenha sido iniciada em outro (consulta leve a cada 15 s, só na aba Validação e com a página visível)
+setInterval(async()=>{try{if(document.hidden||pagina!=="suporte"||supSub!=="valid"||!valRes||!valRes.kommo)return;const st=await api("kommoStatus",{aba:"Suporte"});if(!st||st.configurado==null)return;const antes=JSON.stringify([valRes.kommo.puxando,valRes.kommo.andamento,valRes.kommo.ultima,valRes.kommo.erro]);Object.assign(valRes.kommo,st);if(antes!==JSON.stringify([st.puxando,st.andamento,st.ultima,st.erro]))$("vBases").innerHTML=SupCore.htmlBasesInfo(valRes);if(antes.indexOf("true")===1&&!st.puxando&&!valCarregando)loadVal(false)}catch(e){}},15000);
 $("crBox").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="crSaldo"){crEditId=null;$("crTitulo").textContent="Registrar créditos";$("crTipo").value="saldo_agora";$("crData").value=hoje();$("crQt").value="";$("crMot").value="";crDarb();$("crObs").value="";$("crErr").textContent="";$("ovCr").classList.add("open");return}
@@ -1053,7 +1057,6 @@ setInterval(()=>{
 },60000);
 
 </script>
-<div id="kommoHora" style="position:fixed;right:10px;bottom:10px;z-index:50;padding:5px 10px;border-radius:999px;border:1px solid var(--line,#2a2f3a);background:var(--card,#14171d);color:var(--muted,#9aa3b2);font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none" hidden></div>
 <script>
 (function(){
   function ler(){try{if(typeof valRes!=="undefined"&&valRes&&valRes.basesAlteradas)return valRes}catch(e){}

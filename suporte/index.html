@@ -184,6 +184,7 @@ button.ckbtn{cursor:pointer}
       <button class="primary" id="supAdd">+ Novo reporte</button>
     </div>
   </header>
+  <div id="kommoHora" style="margin:6px 0 0;padding:0;font-size:12px;color:var(--muted,#9aa3b2)" hidden></div>
   <div class="banner" id="supBanner"></div>
   <div class="subtabs">
     <button data-sub="check" class="on">Checklist do dia</button>
@@ -368,7 +369,7 @@ async function api(action,payload){
 }
 </script>
 <script src="esc-core.js?v=1795995148"></script>
-<script src="sup-core.js?v=1796944865"></script>
+<script src="sup-core.js?v=1796955877"></script>
 <script>
 // ============ estado ============
 let supItems=[],checks=[],marks=[],recargas=[],valRes=null,valCarregando=false,supCfg=null,supEditId=null,supConfirm=null,sub="check";
@@ -528,6 +529,9 @@ let vtAtual=null,vtGrupo=[];
 ["fvSt","fvNv","fvTp","fvBase"].forEach(id=>$(id).onchange=renderValid);
 $("vAtual").onclick=()=>loadVal(true);
 $("vKommo").onclick=()=>SupCore.puxarKommo(api,$("vKommo"),showSupBanner,()=>loadVal(true));
+
+// Status do Kommo ao vivo: qualquer aparelho vê "puxando agora" mesmo que a puxada tenha sido iniciada em outro (consulta leve a cada 15 s, só na aba Validação e com a página visível)
+setInterval(async()=>{try{if(document.hidden||sub!=="valid"||!valRes||!valRes.kommo)return;const st=await api("kommoStatus");if(!st||st.configurado==null)return;const antes=JSON.stringify([valRes.kommo.puxando,valRes.kommo.andamento,valRes.kommo.ultima,valRes.kommo.erro]);Object.assign(valRes.kommo,st);if(antes!==JSON.stringify([st.puxando,st.andamento,st.ultima,st.erro]))$("vBases").innerHTML=SupCore.htmlBasesInfo(valRes);if(antes.indexOf("true")===1&&!st.puxando&&!valCarregando)loadVal(false)}catch(e){}},15000);
 $("vList").addEventListener("click",e=>{
   const b=e.target.closest("button[data-vt]");if(!b||!valRes)return;
   const filt=SupCore.filtrarErros(valRes,marks,{status:$("fvSt").value,nivel:$("fvNv").value,tipo:$("fvTp").value,base:$("fvBase").value});
@@ -725,7 +729,6 @@ function renderTraf(){
 render();loadSup().then(()=>{if(sub==="valid"||sub==="cred"||sub==="traf")loadVal(false)});
 setInterval(()=>{if(!["ovSup","ovCk","ovVal","ovEsc","ovPes","ovCfg","ovRep"].some(id=>$(id).classList.contains("open")))loadSup()},60000);
 </script>
-<div id="kommoHora" style="position:fixed;right:10px;bottom:10px;z-index:50;padding:5px 10px;border-radius:999px;border:1px solid var(--line,#2a2f3a);background:var(--card,#14171d);color:var(--muted,#9aa3b2);font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none" hidden></div>
 <script>
 (function(){
   function ler(){try{if(typeof valRes!=="undefined"&&valRes&&valRes.basesAlteradas)return valRes}catch(e){}
