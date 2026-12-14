@@ -443,7 +443,11 @@ const SupCore = (() => {
       const ds = Object.keys(R).sort();
       ds.forEach((d, i) => { const r = R[d], pr = i ? R[ds[i - 1]] : null; if (r.ini == null && pr && pr.fim != null) r.ini = pr.fim; });
       if (!ds.length) return '<div class="hint">Ainda sem dias guardados para esta base. O primeiro fechamento sai amanhã às 6h30.</div>';
-      const corpo = ds.slice().reverse().map(d => {
+      const mes = (hoje || "").slice(0, 7);
+      const fechados = ds.filter(d => d.slice(0, 7) === mes && R[d].fim != null && R[d].ini != null);
+      const totSaldo = fechados.reduce((t, d) => t + (R[d].fim - R[d].ini), 0);
+      const linhaTotal = fechados.length ? `<tr style="border-top:2px solid var(--line,#2a2f3a);border-bottom:2px solid var(--line,#2a2f3a)"><td><b>Total do mês</b><div class="det">${fechados.length} dias fechados</div></td><td></td><td></td><td></td><td><b>${totSaldo > 0 ? "+" : ""}${n(totSaldo)}</b></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>` : "";
+      const corpo = linhaTotal + ds.slice().reverse().map(d => {
         const r = R[d], saldo = r.fim != null && r.ini != null ? r.fim - r.ini : null;
         return `<tr${r.vivo ? ' style="background:var(--accent-soft)"' : ""}><td><b>${dd(d)}</b>${r.vivo ? '<div class="det">hoje (ao vivo)</div>' : r.sis ? '<div class="det">sistema</div>' : ""}</td><td>${cel(r.ini)}</td><td>${cel(r.vc)}</td><td>${r.fim != null ? n(r.fim) : (r.agora != null ? n(r.agora) + '<div class="det">agora</div>' : "—")}</td><td>${saldo == null ? "—" : (saldo > 0 ? "+" : "") + n(saldo)}</td><td>${cel(r.vh)}</td><td>${cel(r.rh)}</td><td>${cel(r.nr)}</td><td>${cel(r.rm)}</td><td>${cel(r.vm)}</td><td><b>${r.rm != null && r.vm != null ? pc(r.rm, r.vm) : "—"}</b></td></tr>`;
       }).join("");
