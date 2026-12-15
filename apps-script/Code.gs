@@ -212,7 +212,7 @@ function calcularESalvar_(desde, pos) {
   const ini = inicioAuto_(hoje);
   const out = calcularValidacao(bases, hoje, desde, ini.valor);
   out.ativos.origemInicio = ini.origem;
-  try { out.ativos.movimento = fotoAtivos_(hoje, out._ids, tz); detalharMovimento_(out.ativos.movimento, bases, hoje); } catch (e) { out.ativos.movimentoErro = String(e.message || e); }
+  try { out.ativos.movimento = fotoAtivos_(hoje, out._ids, tz); detalharMovimento_(out.ativos.movimento, bases, hoje); alertasMovimento_(out); } catch (e) { out.ativos.movimentoErro = String(e.message || e); }
   delete out._ids;
   try {
     const vg = JSON.parse(PropertiesService.getScriptProperties().getProperty("KOMMO_VENDA_GANHA") || "[]");
@@ -302,6 +302,21 @@ function limparFotosAntigasUmaVez_() {
     if (m && m[1] < "2026-11-13") f.setTrashed(true);
   }
   pr.setProperty("FOTOS_RESET_1113", "1");
+}
+// Clientes que entraram nos ativos sem ser venda nova nem renovação do mês (estavam vencidos e voltaram, ou apareceram com vencimento alterado):
+// viram alerta para o suporte validar. Só Darb Oficial (a conferência "esperado" é dela).
+function alertasMovimento_(out) {
+  const pb = out.ativos && out.ativos.movimento && out.ativos.movimento.porBase && out.ativos.movimento.porBase["Base Darb Oficial"];
+  if (!pb || !pb.entradasLista) return;
+  const br = d => String(d || "").split("-").reverse().join("/");
+  const ref = br(out.ativos.movimento.refInicio);
+  pb.entradasLista.forEach(x => {
+    const rec = /^Reconquista/.test(x.motivo), alt = /^Vencimento alterado/.test(x.motivo);
+    if (!rec && !alt) return;
+    out.erros.push({ base: x.base, id: x.id, linha: "-", cliente: x.cliente, vendedor: x.vendedor, etapa: x.etapa, origem: "Ativos", data: "", nivel: "alerta",
+      tipo: rec ? "Voltou a ativo (estava vencido)" : "Ativo com vencimento alterado / novo na base",
+      detalhe: (rec ? "Estava vencido em " + ref + " e hoje está ativo" : "Não estava ativo em " + ref + ", não é venda nem renovação deste mês e hoje está ativo") + " (vencimento " + br(x.venc) + "). Confirmar no Kommo se a renovação/cadastro é real." });
+  });
 }
 // Transforma as listas de IDs (entrou / saiu) em linhas com nome, etapa, vendedor, vencimento e o motivo provável
 function detalharMovimento_(mov, bases, hoje) {
