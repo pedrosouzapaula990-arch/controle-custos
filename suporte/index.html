@@ -731,11 +731,15 @@ setInterval(()=>{if(!["ovSup","ovCk","ovVal","ovEsc","ovPes","ovCfg","ovRep"].so
 </script>
 <script>
 (function(){
-  function ler(){try{if(typeof valRes!=="undefined"&&valRes&&valRes.basesAlteradas)return valRes}catch(e){}
-    for(const k of ["valcache_dono","valcache_sup"]){try{const r=JSON.parse(localStorage.getItem(k)||"null");if(r&&r.basesAlteradas)return r}catch(e){}}return null}
+  function ler(){var c=[];if(fresco)c.push(fresco);try{if(typeof valRes!=="undefined"&&valRes&&valRes.basesAlteradas)c.push(valRes)}catch(e){}
+    for(const k of ["valcache_dono","valcache_sup"]){try{const r=JSON.parse(localStorage.getItem(k)||"null");if(r&&r.basesAlteradas)c.push(r)}catch(e){}}
+    c.sort((a,b)=>(b.basesAlteradasMs||0)-(a.basesAlteradasMs||0));return c[0]||null}
   function mostrar(){const el=document.getElementById("kommoHora"),r=ler();if(!el)return;if(!r){el.hidden=true;return}
     const velho=r.basesAlteradasMs&&(Date.now()-r.basesAlteradasMs)>8*3600*1000;
     el.hidden=false;el.textContent="Kommo: bases de "+r.basesAlteradas+(velho?" · desatualizado":"");el.style.color=velho?"#e5736b":"";el.style.borderColor=velho?"#e5736b":""}
+  var fresco=null;
+  async function buscar(){try{const j=await (await fetch("/kommo-hora",{cache:"no-store"})).json();const x=j&&(j.res||j);if(x&&x.basesAlteradasMs)fresco={basesAlteradas:x.basesAlteradas,basesAlteradasMs:x.basesAlteradasMs};mostrar()}catch(e){}}
+  buscar();setInterval(buscar,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)buscar()});
   mostrar();setInterval(mostrar,4000);
 })();
 </script>
