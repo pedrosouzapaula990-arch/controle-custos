@@ -416,7 +416,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
   const ontem = new Date(Date.UTC(+hoje.slice(0, 4), +hoje.slice(5, 7) - 1, diaHoje - 1)).toISOString().slice(0, 10);
   const ativosIds = [], vencidosIds = [], idsB = {};
   const ativ = { agora: 0, porBase: {}, vendasMes: 0, naoRenovaram: 0, renovados: 0, venceRestoMes: 0, vendasHoje: 0 };
-  const vend = {}, detAt = {}, serie = { vendasDia: {}, vendasMes: {}, renovMes: {}, porBase: {}, vendasVend: {} };
+  const vend = {}, detAt = {}, serie = { vendasDia: {}, vendasDiaBase: {}, vendasMes: {}, renovMes: {}, porBase: {}, vendasVend: {} };
 
   bases.forEach(b => {
     const faltando = COLS_BASE.filter(c => !b.cols[c]);
@@ -472,6 +472,7 @@ function calcularValidacao(bases, hoje, desde, inicioAuto) {
       if (dc) { const mV = dc.slice(0, 7), nV = v("Vendedor") || "(sem vendedor)"; const o1 = serie.vendasVend[mV] = serie.vendasVend[mV] || {}, o2 = o1[nV] = o1[nV] || {}; o2[dc] = (o2[dc] || 0) + 1; }
       if (dr) { serie.renovMes[dr.slice(0, 7)] = (serie.renovMes[dr.slice(0, 7)] || 0) + 1; }
       if (inCad) { ativ.vendasMes++; dB.vendasMes++; if (dc === hoje) ativ.vendasHoje++; }
+      if (inCad && dc) { const vb = serie.vendasDiaBase[b.nome] = serie.vendasDiaBase[b.nome] || {}; vb[dc] = (vb[dc] || 0) + 1; }
       if (dr && dr.slice(0, 7) === mesAtual && dr <= hoje) { ativ.renovados++; dB.renovados++; }
       const vnm = v("Vendedor") || "(sem vendedor)";
       if (inCad) { vend[vnm] = vend[vnm] || { vendas: 0, comErro: 0, ids: {} }; vend[vnm].vendas++; }
