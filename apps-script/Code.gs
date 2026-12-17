@@ -54,6 +54,29 @@ function listar_(nome) {
   });
 }
 
+// Só leitura: compara as fotos diárias das bases (ativos e vencidos por ID) dia a dia e devolve apenas CONTAGENS (sem nomes).
+function analiseFotos_(p) {
+  const desde = String(p.desde || "2026-11-30"), ate = String(p.ate || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"));
+  const dia = ms => new Date(ms).toISOString().slice(0, 10);
+  const out = []; let ant = lerFoto_(dia(Date.parse(desde + "T12:00:00Z") - 86400000));
+  for (let t = Date.parse(desde + "T12:00:00Z"); dia(t) <= ate; t += 86400000) {
+    const d = dia(t), f = lerFoto_(d);
+    if (f && f.b && ant && ant.b) {
+      Object.keys(f.b).forEach(base => {
+        const hoje = f.b[base], ontem = ant.b[base]; if (!hoje || !ontem) return;
+        const aA = {}, vA = {}, aH = {}, vH = {};
+        ontem.a.forEach(i => aA[i] = 1); (ontem.v || []).forEach(i => vA[i] = 1);
+        hoje.a.forEach(i => aH[i] = 1); (hoje.v || []).forEach(i => vH[i] = 1);
+        let novos = 0, recon = 0, venceu = 0, sumiu = 0;
+        hoje.a.forEach(i => { if (!aA[i]) { if (vA[i]) recon++; else novos++; } });
+        ontem.a.forEach(i => { if (!aH[i]) { if (vH[i]) venceu++; else sumiu++; } });
+        out.push({ d: d, base: base, ativos: hoje.a.length, ativosOntem: ontem.a.length, vencidos: (hoje.v || []).length, entraramNovos: novos, entraramReconquista: recon, sairamVenceu: venceu, sairamDaBase: sumiu });
+      });
+    }
+    if (f && f.b) ant = f;
+  }
+  return { ok: true, dias: out };
+}
 function pasta_() {
   const it = DriveApp.getFoldersByName(PASTA_COMPROVANTES);
   return it.hasNext() ? it.next() : DriveApp.createFolder(PASTA_COMPROVANTES);
@@ -69,6 +92,7 @@ function executar_(action, p) {
   if (action === "importar") return importarKommo_(p);
   if (action === "importarMeta") return importarMeta_(p);
   if (action === "metaList") return metaList_();
+  if (action === "analiseFotos") return analiseFotos_(p);
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
