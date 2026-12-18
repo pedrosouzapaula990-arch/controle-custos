@@ -455,7 +455,7 @@ body.pg-calc #addFab,body.pg-dash #addFab{display:none!important}
   </form>
 </div>
 
-<script src="suporte/sup-core.js?v=1797507093"></script>
+<script src="suporte/sup-core.js?v=1797596250"></script>
 <script>
 // ====== CONFIGURAÇÃO: cole aqui a URL do Web App do Apps Script ======
 const API_URL = "https://script.google.com/macros/s/AKfycby4poOb53Ar1FQ9IGSeeMScNtIkbFwJjhDqIWfgPqjZz-8alFa7NNWt9Exg9jnK-AGtCQ/exec";
@@ -1029,7 +1029,7 @@ function metaLer(){try{const m=JSON.parse(localStorage.getItem("meta_v1")||"null
 function renderDash(){
   document.querySelectorAll("[data-dsub]").forEach(b=>b.classList.toggle("on",b.dataset.dsub===dashSub));
   const key=ym(new Date());
-  $("dashBox").innerHTML=SupCore.htmlDashboard(dashSub,{res:valRes,recargas:supRecargas,marks:supMarks,brl:brl,meta:metaLer(),vendMes:vendMes,ads:metaAds,adMes:adMes,custos:items.filter(i=>(i.data||"").startsWith(key))});
+  $("dashBox").innerHTML=SupCore.htmlDashboard(dashSub,{valores:true,res:valRes,recargas:supRecargas,marks:supMarks,brl:brl,meta:metaLer(),vendMes:vendMes,ads:metaAds,adMes:adMes,custos:items.filter(i=>(i.data||"").startsWith(key))});
   if(dashSub==="vendas"&&$("vdMes"))$("vdMes").onchange=()=>{vendMes=$("vdMes").value;renderDash()};
   if(dashSub==="trafego"){if($("adMes"))$("adMes").onchange=()=>{adMes=$("adMes").value;renderDash()};if(metaAds===null)loadAds();if(metaAds&&!metaAds.length&&adsErro&&$("dashBox"))$("dashBox").innerHTML+=`<div class="hint">Erro: ${adsErro}</div>`}
 }
